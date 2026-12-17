@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Artakalan</AssemblyName>
+    <RootNamespace>Artakalan.Desktop</RootNamespace>
+    <Version>4.2.1</Version>
+    <RuntimeFrameworkVersion>10.0.7</RuntimeFrameworkVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Artakalan.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <Resource Include="Assets\Logo.png" />
+    <Resource Include="Assets\Artakalan.ico" />
+  </ItemGroup>
+</Project>

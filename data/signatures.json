@@ -1,0 +1,835 @@
+{
+  "signatures": [
+    {
+      "patterns": ["adobe", "Adobe", "AdobeARM", "AdobeGCClient", "adobegc"],
+      "app_name": "Adobe Creative Suite",
+      "company": "Adobe Inc.",
+      "common_paths": ["Adobe", "Adobe Creative Cloud", "Adobe Common"],
+      "registry_keys": ["Adobe", "Adobe Systems", "AdobeARM"]
+    },
+    {
+      "patterns": ["acrobat", "Acrobat", "AcroRd32", "AcroBroker"],
+      "app_name": "Adobe Acrobat Reader",
+      "company": "Adobe Inc.",
+      "common_paths": ["Adobe\\Acrobat", "Adobe\\Acrobat Reader DC", "Adobe\\Acrobat DC"],
+      "registry_keys": ["Adobe\\Acrobat", "Adobe\\Acrobat Reader"]
+    },
+    {
+      "patterns": ["flashplayer", "Flash Player", "FlashPlayer", "flash_player", "macromedia\\flash"],
+      "app_name": "Adobe Flash Player",
+      "company": "Adobe Inc.",
+      "common_paths": ["Macromedia\\Flash Player", "Adobe\\Flash Player"],
+      "registry_keys": ["Macromedia\\Flash Player", "Adobe\\Flash Player"]
+    },
+    {
+      "patterns": ["google", "Google"],
+      "app_name": "Google Services",
+      "company": "Google LLC",
+      "common_paths": ["Google"],
+      "registry_keys": ["Google"]
+    },
+    {
+      "patterns": ["chrome", "Chrome", "GoogleChrome"],
+      "app_name": "Google Chrome",
+      "company": "Google LLC",
+      "common_paths": ["Google\\Chrome", "Google\\Chrome\\Application"],
+      "registry_keys": ["Google\\Chrome", "Google\\Update\\Clients"]
+    },
+    {
+      "patterns": ["googledrive", "Google Drive", "DriveFS", "GoogleDriveFS"],
+      "app_name": "Google Drive",
+      "company": "Google LLC",
+      "common_paths": ["Google\\Drive", "Google\\DriveFS"],
+      "registry_keys": ["Google\\Drive", "Google\\DriveFS"]
+    },
+    {
+      "patterns": ["googleearth", "Google Earth", "google_earth"],
+      "app_name": "Google Earth",
+      "company": "Google LLC",
+      "common_paths": ["Google\\Google Earth", "Google\\Google Earth Pro"],
+      "registry_keys": ["Google\\Google Earth"]
+    },
+
+    {
+      "patterns": ["googleupdate", "GoogleUpdate", "Google Update", "GoogleUpdateSetup"],
+      "app_name": "Google Update",
+      "company": "Google LLC",
+      "common_paths": ["Google\\Update"],
+      "registry_keys": ["Google\\Update"]
+    },
+    {
+      "patterns": ["microsoft office", "Microsoft Office", "MSOffice", "Office16", "Office15"],
+      "app_name": "Microsoft Office",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft\\Office", "Microsoft Office", "Microsoft Office 15", "Microsoft Office 16"],
+      "registry_keys": ["Microsoft\\Office"]
+    },
+    {
+      "patterns": ["msedge", "Microsoft Edge", "Edge", "MicrosoftEdge", "msedgewebview"],
+      "app_name": "Microsoft Edge",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft\\Edge", "Microsoft\\EdgeUpdate", "Microsoft\\EdgeWebView"],
+      "registry_keys": ["Microsoft\\Edge", "Microsoft\\EdgeUpdate"]
+    },
+    {
+      "patterns": ["onedrive", "OneDrive", "Microsoft OneDrive", "SkyDrive"],
+      "app_name": "Microsoft OneDrive",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft\\OneDrive", "Microsoft OneDrive"],
+      "registry_keys": ["Microsoft\\OneDrive", "Microsoft\\SkyDrive"]
+    },
+    {
+      "patterns": ["teams", "Teams", "Microsoft Teams", "MSTeams"],
+      "app_name": "Microsoft Teams",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft\\Teams", "Microsoft Teams"],
+      "registry_keys": ["Microsoft\\Teams"]
+    },
+    {
+      "patterns": ["visual studio", "VisualStudio", "devenv", "Microsoft Visual Studio"],
+      "app_name": "Microsoft Visual Studio",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft Visual Studio", "Microsoft\\VisualStudio"],
+      "registry_keys": ["Microsoft\\VisualStudio", "VisualStudio"]
+    },
+    {
+      "patterns": ["vscode", "Visual Studio Code", "VSCode", "Microsoft VS Code"],
+      "app_name": "Visual Studio Code",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft VS Code", "Programs\\Microsoft VS Code", "Code"],
+      "registry_keys": ["Microsoft\\VSCode", "VSCode"]
+    },
+    {
+      "patterns": [".net", "dotnet", "NDP", "Microsoft.NET", "Microsoft\\NET"],
+      "app_name": "Microsoft .NET Framework",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft.NET", "dotnet", "Microsoft\\dotnet"],
+      "registry_keys": ["Microsoft\\.NETFramework", "Microsoft\\NET Framework Setup"]
+    },
+    {
+      "patterns": ["silverlight", "Silverlight", "Microsoft Silverlight"],
+      "app_name": "Microsoft Silverlight",
+      "company": "Microsoft Corporation",
+      "common_paths": ["Microsoft Silverlight"],
+      "registry_keys": ["Microsoft\\Silverlight"]
+    },
+    {
+      "patterns": ["firefox", "Firefox", "Mozilla Firefox", "mozilla\\firefox"],
+      "app_name": "Mozilla Firefox",
+      "company": "Mozilla Corporation",
+      "common_paths": ["Mozilla Firefox", "Mozilla\\Firefox"],
+      "registry_keys": ["Mozilla\\Firefox", "Mozilla\\Mozilla Firefox"]
+    },
+    {
+      "patterns": ["thunderbird", "Thunderbird", "Mozilla Thunderbird", "mozilla\\thunderbird"],
+      "app_name": "Mozilla Thunderbird",
+      "company": "Mozilla Corporation",
+      "common_paths": ["Mozilla Thunderbird", "Mozilla\\Thunderbird"],
+      "registry_keys": ["Mozilla\\Thunderbird", "Mozilla\\Mozilla Thunderbird"]
+    },
+    {
+      "patterns": ["steam", "Steam", "valve\\steam", "Valve\\Steam"],
+      "app_name": "Steam",
+      "company": "Valve Corporation",
+      "common_paths": ["Steam", "Valve\\Steam"],
+      "registry_keys": ["Valve\\Steam", "Valve"]
+    },
+    {
+      "patterns": ["source engine", "SourceEngine", "Source SDK", "sourcemod"],
+      "app_name": "Source Engine",
+      "company": "Valve Corporation",
+      "common_paths": ["Steam\\steamapps\\common\\Source SDK", "Source Engine"],
+      "registry_keys": ["Valve\\Source"]
+    },
+    {
+      "patterns": ["discord", "Discord", "discordapp"],
+      "app_name": "Discord",
+      "company": "Discord Inc.",
+      "common_paths": ["Discord", "discord"],
+      "registry_keys": ["Discord"]
+    },
+    {
+      "patterns": ["spotify", "Spotify"],
+      "app_name": "Spotify",
+      "company": "Spotify AB",
+      "common_paths": ["Spotify"],
+      "registry_keys": ["Spotify"]
+    },
+
+    {
+      "patterns": ["epicgames", "Epic Games", "EpicGamesLauncher", "epic games"],
+      "app_name": "Epic Games Launcher",
+      "company": "Epic Games, Inc.",
+      "common_paths": ["Epic Games", "EpicGamesLauncher"],
+      "registry_keys": ["EpicGames", "Epic Games"]
+    },
+    {
+      "patterns": ["unrealengine", "Unreal Engine", "UnrealEngine", "unreal engine"],
+      "app_name": "Unreal Engine",
+      "company": "Epic Games, Inc.",
+      "common_paths": ["Epic Games\\UE", "Unreal Engine"],
+      "registry_keys": ["EpicGames\\Unreal Engine", "Unreal Engine"]
+    },
+    {
+      "patterns": ["nvidia", "NVIDIA", "nvsmi", "nvcontainer", "NvTelemetry"],
+      "app_name": "NVIDIA Drivers & Software",
+      "company": "NVIDIA Corporation",
+      "common_paths": ["NVIDIA", "NVIDIA Corporation"],
+      "registry_keys": ["NVIDIA", "NVIDIA Corporation"]
+    },
+    {
+      "patterns": ["geforce", "GeForce", "GeForce Experience", "GFExperience", "NVIDIA GeForce Experience"],
+      "app_name": "NVIDIA GeForce Experience",
+      "company": "NVIDIA Corporation",
+      "common_paths": ["NVIDIA Corporation\\GeForce Experience", "NVIDIA\\GeForce Experience"],
+      "registry_keys": ["NVIDIA Corporation\\GeForce Experience"]
+    },
+    {
+      "patterns": ["physx", "PhysX", "NVIDIA PhysX"],
+      "app_name": "NVIDIA PhysX",
+      "company": "NVIDIA Corporation",
+      "common_paths": ["NVIDIA Corporation\\PhysX", "AGEIA Technologies"],
+      "registry_keys": ["NVIDIA Corporation\\PhysX", "AGEIA Technologies"]
+    },
+    {
+      "patterns": ["amd", "AMD", "ATI", "ati\\ace", "amd\\cnext"],
+      "app_name": "AMD Radeon Software",
+      "company": "Advanced Micro Devices, Inc.",
+      "common_paths": ["AMD", "ATI", "ATI Technologies", "AMD\\CNext"],
+      "registry_keys": ["AMD", "ATI", "ATI Technologies"]
+    },
+    {
+      "patterns": ["adrenalin", "Adrenalin", "Radeon Software", "radeon", "Radeon"],
+      "app_name": "AMD Adrenalin",
+      "company": "Advanced Micro Devices, Inc.",
+      "common_paths": ["AMD\\Radeon", "AMD\\CNext\\CNext"],
+      "registry_keys": ["AMD\\Radeon", "AMD\\CN"]
+    },
+    {
+      "patterns": ["intel", "Intel", "IntelGraphics", "Intel\\Display"],
+      "app_name": "Intel Graphics",
+      "company": "Intel Corporation",
+      "common_paths": ["Intel", "Intel\\Display", "Intel Corporation"],
+      "registry_keys": ["Intel", "Intel Corporation"]
+    },
+    {
+      "patterns": ["intel driver", "Intel Driver", "Intel Driver Support", "IntelSUR"],
+      "app_name": "Intel Driver & Support Assistant",
+      "company": "Intel Corporation",
+      "common_paths": ["Intel\\Driver and Support Assistant", "Intel\\SUR"],
+      "registry_keys": ["Intel\\SUR", "Intel\\Driver and Support Assistant"]
+    },
+    {
+      "patterns": ["java", "Java", "jre", "jdk", "JavaSoft", "javapath"],
+      "app_name": "Java Runtime Environment",
+      "company": "Oracle Corporation",
+      "common_paths": ["Java", "Oracle\\Java", "JavaSoft"],
+      "registry_keys": ["JavaSoft", "Oracle\\Java"]
+    },
+    {
+      "patterns": ["oracle", "Oracle", "OracleJava"],
+      "app_name": "Oracle Software",
+      "company": "Oracle Corporation",
+      "common_paths": ["Oracle"],
+      "registry_keys": ["Oracle"]
+    },
+    {
+      "patterns": ["autodesk", "Autodesk"],
+      "app_name": "Autodesk Software",
+      "company": "Autodesk, Inc.",
+      "common_paths": ["Autodesk"],
+      "registry_keys": ["Autodesk"]
+    },
+    {
+      "patterns": ["autocad", "AutoCAD", "Autodesk\\AutoCAD"],
+      "app_name": "AutoCAD",
+      "company": "Autodesk, Inc.",
+      "common_paths": ["Autodesk\\AutoCAD", "AutoCAD"],
+      "registry_keys": ["Autodesk\\AutoCAD"]
+    },
+    {
+      "patterns": ["maya", "Maya", "Autodesk\\Maya"],
+      "app_name": "Autodesk Maya",
+      "company": "Autodesk, Inc.",
+      "common_paths": ["Autodesk\\Maya"],
+      "registry_keys": ["Autodesk\\Maya"]
+    },
+    {
+      "patterns": ["3dsmax", "3ds Max", "3dsMax", "Autodesk\\3ds Max"],
+      "app_name": "Autodesk 3ds Max",
+      "company": "Autodesk, Inc.",
+      "common_paths": ["Autodesk\\3ds Max"],
+      "registry_keys": ["Autodesk\\3ds Max"]
+    },
+
+    {
+      "patterns": ["unity", "Unity", "Unity Technologies", "UnityHub"],
+      "app_name": "Unity Editor",
+      "company": "Unity Technologies",
+      "common_paths": ["Unity", "Unity Technologies", "Unity Hub"],
+      "registry_keys": ["Unity Technologies", "Unity"]
+    },
+    {
+      "patterns": ["blizzard", "Blizzard", "Battle.net", "battlenet", "Blizzard Entertainment"],
+      "app_name": "Battle.net",
+      "company": "Blizzard Entertainment",
+      "common_paths": ["Blizzard Entertainment", "Battle.net", "Blizzard"],
+      "registry_keys": ["Blizzard Entertainment", "Battle.net"]
+    },
+    {
+      "patterns": ["ea ", "EA\\", "Electronic Arts", "electronicarts", "EA Games"],
+      "app_name": "Electronic Arts",
+      "company": "Electronic Arts Inc.",
+      "common_paths": ["Electronic Arts", "EA", "EA Games"],
+      "registry_keys": ["Electronic Arts", "EA"]
+    },
+    {
+      "patterns": ["origin", "Origin", "EA\\Origin", "OriginThinSetup"],
+      "app_name": "EA Origin",
+      "company": "Electronic Arts Inc.",
+      "common_paths": ["Origin", "Electronic Arts\\Origin"],
+      "registry_keys": ["EA\\Origin", "Origin"]
+    },
+    {
+      "patterns": ["ubisoft", "Ubisoft", "Uplay", "uplay", "Ubisoft Connect"],
+      "app_name": "Ubisoft Connect",
+      "company": "Ubisoft Entertainment",
+      "common_paths": ["Ubisoft", "Ubisoft Game Launcher", "Ubisoft Connect"],
+      "registry_keys": ["Ubisoft", "Ubisoft\\Launcher"]
+    },
+    {
+      "patterns": ["riotgames", "Riot Games", "riot games", "RiotClientServices"],
+      "app_name": "Riot Games",
+      "company": "Riot Games, Inc.",
+      "common_paths": ["Riot Games"],
+      "registry_keys": ["Riot Games"]
+    },
+    {
+      "patterns": ["leagueoflegends", "League of Legends", "league of legends", "LeagueClient", "lol_launcher"],
+      "app_name": "League of Legends",
+      "company": "Riot Games, Inc.",
+      "common_paths": ["Riot Games\\League of Legends"],
+      "registry_keys": ["Riot Games\\League of Legends"]
+    },
+    {
+      "patterns": ["valorant", "Valorant", "VALORANT", "RiotVanguard", "vanguard", "Vanguard"],
+      "app_name": "Valorant",
+      "company": "Riot Games, Inc.",
+      "common_paths": ["Riot Games\\VALORANT", "Riot Vanguard"],
+      "registry_keys": ["Riot Games\\VALORANT", "Riot Vanguard"]
+    },
+    {
+      "patterns": ["razer", "Razer"],
+      "app_name": "Razer Software",
+      "company": "Razer Inc.",
+      "common_paths": ["Razer"],
+      "registry_keys": ["Razer"]
+    },
+    {
+      "patterns": ["razer synapse", "RazerSynapse", "Synapse3", "Synapse"],
+      "app_name": "Razer Synapse",
+      "company": "Razer Inc.",
+      "common_paths": ["Razer\\Synapse3", "Razer\\Synapse"],
+      "registry_keys": ["Razer\\Synapse", "Razer\\Synapse3"]
+    },
+    {
+      "patterns": ["razer cortex", "RazerCortex", "Cortex"],
+      "app_name": "Razer Cortex",
+      "company": "Razer Inc.",
+      "common_paths": ["Razer\\Cortex"],
+      "registry_keys": ["Razer\\Cortex"]
+    },
+    {
+      "patterns": ["logitech", "Logitech", "LogiOptions", "logi"],
+      "app_name": "Logitech Software",
+      "company": "Logitech International",
+      "common_paths": ["Logitech", "Logi"],
+      "registry_keys": ["Logitech", "Logi"]
+    },
+    {
+      "patterns": ["logitech g hub", "lghub", "LGHUB", "G Hub"],
+      "app_name": "Logitech G Hub",
+      "company": "Logitech International",
+      "common_paths": ["LGHUB", "Logitech\\G Hub"],
+      "registry_keys": ["Logitech\\G Hub", "LGHUB"]
+    },
+    {
+      "patterns": ["logitech options", "LogiOptions", "Logitech\\Options"],
+      "app_name": "Logitech Options",
+      "company": "Logitech International",
+      "common_paths": ["Logitech\\Options", "LogiOptions"],
+      "registry_keys": ["Logitech\\Options", "LogiOptions"]
+    },
+    {
+      "patterns": ["corsair", "Corsair", "CORSAIR"],
+      "app_name": "Corsair Software",
+      "company": "Corsair Components, Inc.",
+      "common_paths": ["Corsair"],
+      "registry_keys": ["Corsair"]
+    },
+    {
+      "patterns": ["icue", "iCUE", "Corsair\\iCUE", "Corsair iCUE"],
+      "app_name": "Corsair iCUE",
+      "company": "Corsair Components, Inc.",
+      "common_paths": ["Corsair\\Corsair iCUE Software", "Corsair\\iCUE"],
+      "registry_keys": ["Corsair\\iCUE", "Corsair\\Corsair iCUE Software"]
+    },
+
+    {
+      "patterns": ["winrar", "WinRAR", "RARLAB", "rarlab"],
+      "app_name": "WinRAR",
+      "company": "RARLAB",
+      "common_paths": ["WinRAR"],
+      "registry_keys": ["WinRAR", "RARLAB"]
+    },
+    {
+      "patterns": ["7-zip", "7zip", "7-Zip", "7z"],
+      "app_name": "7-Zip",
+      "company": "Igor Pavlov",
+      "common_paths": ["7-Zip"],
+      "registry_keys": ["7-Zip"]
+    },
+    {
+      "patterns": ["vlc", "VLC", "VideoLAN"],
+      "app_name": "VLC Media Player",
+      "company": "VideoLAN",
+      "common_paths": ["VideoLAN\\VLC", "VLC"],
+      "registry_keys": ["VideoLAN\\VLC", "VideoLAN"]
+    },
+    {
+      "patterns": ["obs", "OBS Studio", "obs-studio", "OBSStudio", "obs64"],
+      "app_name": "OBS Studio",
+      "company": "OBS Project",
+      "common_paths": ["obs-studio", "OBS Studio"],
+      "registry_keys": ["OBS Studio"]
+    },
+    {
+      "patterns": ["zoom", "Zoom", "ZoomVideo", "Zoom Video Communications"],
+      "app_name": "Zoom",
+      "company": "Zoom Video Communications, Inc.",
+      "common_paths": ["Zoom", "Zoom Video Communications"],
+      "registry_keys": ["Zoom", "ZoomUMX"]
+    },
+    {
+      "patterns": ["slack", "Slack"],
+      "app_name": "Slack",
+      "company": "Slack Technologies",
+      "common_paths": ["Slack"],
+      "registry_keys": ["Slack"]
+    },
+    {
+      "patterns": ["telegram", "Telegram", "Telegram Desktop", "tdata"],
+      "app_name": "Telegram Desktop",
+      "company": "Telegram FZ-LLC",
+      "common_paths": ["Telegram Desktop"],
+      "registry_keys": ["Telegram Desktop", "Telegram"]
+    },
+    {
+      "patterns": ["whatsapp", "WhatsApp"],
+      "app_name": "WhatsApp Desktop",
+      "company": "Meta Platforms, Inc.",
+      "common_paths": ["WhatsApp"],
+      "registry_keys": ["WhatsApp"]
+    },
+    {
+      "patterns": ["ccleaner", "CCleaner", "piriform", "Piriform"],
+      "app_name": "CCleaner",
+      "company": "Piriform Software Ltd.",
+      "common_paths": ["CCleaner", "Piriform\\CCleaner"],
+      "registry_keys": ["Piriform\\CCleaner", "Piriform"]
+    },
+    {
+      "patterns": ["malwarebytes", "Malwarebytes", "mbam"],
+      "app_name": "Malwarebytes",
+      "company": "Malwarebytes Inc.",
+      "common_paths": ["Malwarebytes", "Malwarebytes\\Anti-Malware"],
+      "registry_keys": ["Malwarebytes", "Malwarebytes' Anti-Malware"]
+    },
+    {
+      "patterns": ["avast", "Avast", "AVAST Software"],
+      "app_name": "Avast Antivirus",
+      "company": "Avast Software",
+      "common_paths": ["AVAST Software", "Avast Software\\Avast"],
+      "registry_keys": ["AVAST Software", "Avast"]
+    },
+    {
+      "patterns": ["avg", "AVG", "AVG\\Antivirus"],
+      "app_name": "AVG Antivirus",
+      "company": "AVG Technologies",
+      "common_paths": ["AVG", "AVG\\Antivirus"],
+      "registry_keys": ["AVG", "AVG\\Antivirus"]
+    },
+    {
+      "patterns": ["norton", "Norton", "symantec", "Symantec", "NortonLifeLock"],
+      "app_name": "Norton Security",
+      "company": "NortonLifeLock Inc.",
+      "common_paths": ["Norton", "Symantec", "NortonLifeLock"],
+      "registry_keys": ["Norton", "Symantec", "NortonLifeLock"]
+    },
+    {
+      "patterns": ["mcafee", "McAfee"],
+      "app_name": "McAfee Security",
+      "company": "McAfee, LLC",
+      "common_paths": ["McAfee", "McAfee\\MSC"],
+      "registry_keys": ["McAfee", "McAfee.com"]
+    },
+
+    {
+      "patterns": ["realtek", "Realtek", "RtlAudio", "RtkAudio"],
+      "app_name": "Realtek Audio Drivers",
+      "company": "Realtek Semiconductor Corp.",
+      "common_paths": ["Realtek", "Realtek\\Audio"],
+      "registry_keys": ["Realtek", "Realtek Semiconductor"]
+    },
+    {
+      "patterns": ["creative", "Creative", "Sound Blaster", "SoundBlaster", "creative labs"],
+      "app_name": "Creative Sound Blaster",
+      "company": "Creative Technology Ltd.",
+      "common_paths": ["Creative", "Creative Labs", "Creative Technology"],
+      "registry_keys": ["Creative", "Creative Labs", "Creative Tech"]
+    },
+    {
+      "patterns": ["itunes", "iTunes", "Apple\\iTunes"],
+      "app_name": "Apple iTunes",
+      "company": "Apple Inc.",
+      "common_paths": ["iTunes", "Apple\\iTunes"],
+      "registry_keys": ["Apple Computer\\iTunes", "Apple\\iTunes"]
+    },
+    {
+      "patterns": ["icloud", "iCloud", "Apple\\iCloud"],
+      "app_name": "Apple iCloud",
+      "company": "Apple Inc.",
+      "common_paths": ["Apple\\iCloud", "iCloud"],
+      "registry_keys": ["Apple\\iCloud", "Apple Computer\\iCloud"]
+    },
+    {
+      "patterns": ["quicktime", "QuickTime", "Apple\\QuickTime"],
+      "app_name": "Apple QuickTime",
+      "company": "Apple Inc.",
+      "common_paths": ["QuickTime", "Apple\\QuickTime"],
+      "registry_keys": ["Apple\\QuickTime", "Apple Computer\\QuickTime"]
+    },
+    {
+      "patterns": ["bonjour", "Bonjour", "mDNSResponder"],
+      "app_name": "Apple Bonjour",
+      "company": "Apple Inc.",
+      "common_paths": ["Bonjour"],
+      "registry_keys": ["Apple\\Bonjour", "Apple Inc.\\Bonjour"]
+    },
+    {
+      "patterns": ["apple", "Apple", "Apple Inc", "APSDaemon", "Apple Software Update"],
+      "app_name": "Apple Software",
+      "company": "Apple Inc.",
+      "common_paths": ["Apple", "Apple Inc"],
+      "registry_keys": ["Apple", "Apple Inc.", "Apple Computer"]
+    },
+    {
+      "patterns": ["dropbox", "Dropbox"],
+      "app_name": "Dropbox",
+      "company": "Dropbox, Inc.",
+      "common_paths": ["Dropbox"],
+      "registry_keys": ["Dropbox"]
+    },
+    {
+      "patterns": ["git", "Git", "GitForWindows", "mingw64"],
+      "app_name": "Git",
+      "company": "Git Project",
+      "common_paths": ["Git", "Git\\cmd", "Git\\mingw64"],
+      "registry_keys": ["GitForWindows"]
+    },
+    {
+      "patterns": ["github", "GitHub", "GitHub Desktop", "GitHubDesktop"],
+      "app_name": "GitHub Desktop",
+      "company": "GitHub, Inc.",
+      "common_paths": ["GitHub", "GitHub Desktop", "GitHubDesktop"],
+      "registry_keys": ["GitHub", "GitHub Desktop"]
+    },
+    {
+      "patterns": ["nodejs", "Node.js", "node.js", "node_modules", "nvm"],
+      "app_name": "Node.js",
+      "company": "OpenJS Foundation",
+      "common_paths": ["nodejs", "Node.js"],
+      "registry_keys": ["Node.js"]
+    },
+    {
+      "patterns": ["npm", "npm-cache"],
+      "app_name": "npm",
+      "company": "npm, Inc.",
+      "common_paths": ["npm", "npm-cache"],
+      "registry_keys": ["npm"]
+    },
+    {
+      "patterns": ["python", "Python", "Python3", "python3"],
+      "app_name": "Python",
+      "company": "Python Software Foundation",
+      "common_paths": ["Python", "Python39", "Python310", "Python311", "Python312", "Python313"],
+      "registry_keys": ["Python", "PythonCore"]
+    },
+    {
+      "patterns": ["roblox", "Roblox", "RobloxPlayer", "RobloxStudio"],
+      "app_name": "Roblox",
+      "company": "Roblox Corporation",
+      "common_paths": ["Roblox"],
+      "registry_keys": ["Roblox"]
+    },
+    {
+      "patterns": ["minecraft", "Minecraft", "mojang", "Mojang"],
+      "app_name": "Minecraft",
+      "company": "Mojang Studios",
+      "common_paths": [".minecraft", "Minecraft", "Mojang"],
+      "registry_keys": ["Mojang"]
+    },
+    {
+      "patterns": ["gog", "GOG", "GOG Galaxy", "GalaxyClient", "GOG.com"],
+      "app_name": "GOG Galaxy",
+      "company": "GOG.com",
+      "common_paths": ["GOG Galaxy", "GOG.com"],
+      "registry_keys": ["GOG.com", "GOG Galaxy"]
+    },
+    {
+      "patterns": ["rockstar", "Rockstar", "Rockstar Games", "Social Club", "RockstarGames"],
+      "app_name": "Rockstar Games Launcher",
+      "company": "Rockstar Games",
+      "common_paths": ["Rockstar Games", "Rockstar"],
+      "registry_keys": ["Rockstar Games"]
+    },
+    {
+      "patterns": ["bethesda", "Bethesda", "Bethesda.net", "BethesdaNetLauncher"],
+      "app_name": "Bethesda.net Launcher",
+      "company": "Bethesda Softworks",
+      "common_paths": ["Bethesda.net Launcher", "Bethesda"],
+      "registry_keys": ["Bethesda Softworks", "Bethesda.net"]
+    },
+    {
+      "patterns": ["gta", "GTA", "Grand Theft Auto", "GTAV", "GTA5", "GTA V"],
+      "app_name": "Grand Theft Auto",
+      "company": "Rockstar Games",
+      "common_paths": ["Rockstar Games\\Grand Theft Auto", "GTAV", "Grand Theft Auto V"],
+      "registry_keys": ["Rockstar Games\\Grand Theft Auto"]
+    },
+    {
+      "patterns": ["fortnite", "Fortnite", "FortniteGame", "FortniteLauncher"],
+      "app_name": "Fortnite",
+      "company": "Epic Games, Inc.",
+      "common_paths": ["Epic Games\\Fortnite"],
+      "registry_keys": ["Epic Games\\Fortnite"]
+    },
+    {
+      "patterns": ["apex", "Apex Legends", "ApexLegends", "r5apex"],
+      "app_name": "Apex Legends",
+      "company": "Electronic Arts Inc.",
+      "common_paths": ["EA Games\\Apex", "Respawn\\Apex Legends"],
+      "registry_keys": ["EA\\Apex Legends"]
+    },
+    {
+      "patterns": ["csgo", "CS:GO", "Counter-Strike", "CounterStrike", "CS GO"],
+      "app_name": "Counter-Strike",
+      "company": "Valve Corporation",
+      "common_paths": ["Steam\\steamapps\\common\\Counter-Strike"],
+      "registry_keys": ["Valve\\Counter-Strike"]
+    },
+    {
+      "patterns": ["dota", "Dota 2", "dota2", "Dota2"],
+      "app_name": "Dota 2",
+      "company": "Valve Corporation",
+      "common_paths": ["Steam\\steamapps\\common\\dota 2 beta"],
+      "registry_keys": ["Valve\\Dota 2"]
+    },
+    {
+      "patterns": ["pubg", "PUBG", "PlayerUnknown", "TslGame"],
+      "app_name": "PUBG",
+      "company": "PUBG Corporation",
+      "common_paths": ["PUBG", "Steam\\steamapps\\common\\PUBG"],
+      "registry_keys": ["PUBG"]
+    },
+    {
+      "patterns": ["overwatch", "Overwatch", "Overwatch 2"],
+      "app_name": "Overwatch",
+      "company": "Blizzard Entertainment",
+      "common_paths": ["Overwatch", "Blizzard Entertainment\\Overwatch"],
+      "registry_keys": ["Blizzard Entertainment\\Overwatch"]
+    },
+    {
+      "patterns": ["warcraft", "World of Warcraft", "WoW", "Warcraft"],
+      "app_name": "World of Warcraft",
+      "company": "Blizzard Entertainment",
+      "common_paths": ["World of Warcraft", "Blizzard Entertainment\\World of Warcraft"],
+      "registry_keys": ["Blizzard Entertainment\\World of Warcraft"]
+    },
+    {
+      "patterns": ["hearthstone", "Hearthstone"],
+      "app_name": "Hearthstone",
+      "company": "Blizzard Entertainment",
+      "common_paths": ["Hearthstone", "Blizzard Entertainment\\Hearthstone"],
+      "registry_keys": ["Blizzard Entertainment\\Hearthstone"]
+    },
+    {
+      "patterns": ["diablo", "Diablo"],
+      "app_name": "Diablo",
+      "company": "Blizzard Entertainment",
+      "common_paths": ["Diablo", "Blizzard Entertainment\\Diablo"],
+      "registry_keys": ["Blizzard Entertainment\\Diablo"]
+    },
+    {
+      "patterns": ["starcraft", "StarCraft", "Starcraft"],
+      "app_name": "StarCraft",
+      "company": "Blizzard Entertainment",
+      "common_paths": ["StarCraft", "Blizzard Entertainment\\StarCraft"],
+      "registry_keys": ["Blizzard Entertainment\\StarCraft"]
+    },
+    {
+      "patterns": ["fifa", "FIFA", "EA Sports FC"],
+      "app_name": "FIFA / EA Sports FC",
+      "company": "Electronic Arts Inc.",
+      "common_paths": ["EA Sports", "FIFA"],
+      "registry_keys": ["EA\\FIFA", "EA Sports"]
+    },
+    {
+      "patterns": ["battlefield", "Battlefield"],
+      "app_name": "Battlefield",
+      "company": "Electronic Arts Inc.",
+      "common_paths": ["Battlefield", "EA Games\\Battlefield"],
+      "registry_keys": ["EA\\Battlefield"]
+    },
+    {
+      "patterns": ["assassin", "Assassin's Creed", "AssassinsCreed"],
+      "app_name": "Assassin's Creed",
+      "company": "Ubisoft Entertainment",
+      "common_paths": ["Ubisoft\\Assassin's Creed"],
+      "registry_keys": ["Ubisoft\\Assassin's Creed"]
+    },
+    {
+      "patterns": ["rainbow six", "Rainbow Six", "RainbowSix", "R6"],
+      "app_name": "Rainbow Six",
+      "company": "Ubisoft Entertainment",
+      "common_paths": ["Ubisoft\\Rainbow Six"],
+      "registry_keys": ["Ubisoft\\Rainbow Six"]
+    },
+    {
+      "patterns": ["far cry", "FarCry", "Far Cry"],
+      "app_name": "Far Cry",
+      "company": "Ubisoft Entertainment",
+      "common_paths": ["Ubisoft\\Far Cry"],
+      "registry_keys": ["Ubisoft\\Far Cry"]
+    },
+    {
+      "patterns": ["easyanticheat", "EasyAntiCheat", "EAC", "Easy Anti-Cheat"],
+      "app_name": "Easy Anti-Cheat",
+      "company": "Epic Games, Inc.",
+      "common_paths": ["EasyAntiCheat"],
+      "registry_keys": ["EasyAntiCheat"]
+    },
+    {
+      "patterns": ["battleye", "BattlEye", "BEService", "BE Service"],
+      "app_name": "BattlEye Anti-Cheat",
+      "company": "BattlEye Innovations",
+      "common_paths": ["BattlEye"],
+      "registry_keys": ["BattlEye"]
+    },
+    {
+      "patterns": ["witcher", "The Witcher", "Witcher3", "Witcher 3"],
+      "app_name": "The Witcher",
+      "company": "CD Projekt RED",
+      "common_paths": ["The Witcher", "CD Projekt RED\\The Witcher"],
+      "registry_keys": ["CD Projekt RED\\The Witcher"]
+    },
+    {
+      "patterns": ["cyberpunk", "Cyberpunk 2077", "Cyberpunk2077"],
+      "app_name": "Cyberpunk 2077",
+      "company": "CD Projekt RED",
+      "common_paths": ["Cyberpunk 2077", "CD Projekt RED\\Cyberpunk 2077"],
+      "registry_keys": ["CD Projekt RED\\Cyberpunk 2077"]
+    },
+    {
+      "patterns": ["skyrim", "Skyrim", "The Elder Scrolls"],
+      "app_name": "The Elder Scrolls",
+      "company": "Bethesda Softworks",
+      "common_paths": ["Skyrim", "The Elder Scrolls"],
+      "registry_keys": ["Bethesda Softworks\\Skyrim"]
+    },
+    {
+      "patterns": ["fallout", "Fallout"],
+      "app_name": "Fallout",
+      "company": "Bethesda Softworks",
+      "common_paths": ["Fallout"],
+      "registry_keys": ["Bethesda Softworks\\Fallout"]
+    },
+    {
+      "patterns": ["red dead", "Red Dead Redemption", "RDR2", "RedDeadRedemption"],
+      "app_name": "Red Dead Redemption",
+      "company": "Rockstar Games",
+      "common_paths": ["Red Dead Redemption", "Rockstar Games\\Red Dead Redemption"],
+      "registry_keys": ["Rockstar Games\\Red Dead Redemption"]
+    },
+    {
+      "patterns": ["call of duty", "CallOfDuty", "COD", "Warzone"],
+      "app_name": "Call of Duty",
+      "company": "Activision",
+      "common_paths": ["Call of Duty", "Activision\\Call of Duty"],
+      "registry_keys": ["Activision\\Call of Duty"]
+    },
+    {
+      "patterns": ["destiny", "Destiny 2", "Destiny2"],
+      "app_name": "Destiny 2",
+      "company": "Bungie",
+      "common_paths": ["Destiny 2"],
+      "registry_keys": ["Bungie\\Destiny 2"]
+    },
+    {
+      "patterns": ["rust", "Rust", "RustClient"],
+      "app_name": "Rust",
+      "company": "Facepunch Studios",
+      "common_paths": ["Rust", "Steam\\steamapps\\common\\Rust"],
+      "registry_keys": ["Facepunch Studios\\Rust"]
+    },
+    {
+      "patterns": ["ark", "ARK", "ARK Survival Evolved", "ShooterGame"],
+      "app_name": "ARK: Survival Evolved",
+      "company": "Studio Wildcard",
+      "common_paths": ["ARK", "Steam\\steamapps\\common\\ARK"],
+      "registry_keys": ["Studio Wildcard\\ARK"]
+    },
+    {
+      "patterns": ["terraria", "Terraria"],
+      "app_name": "Terraria",
+      "company": "Re-Logic",
+      "common_paths": ["Terraria", "Steam\\steamapps\\common\\Terraria"],
+      "registry_keys": ["Re-Logic\\Terraria"]
+    },
+    {
+      "patterns": ["stardew", "Stardew Valley", "StardewValley"],
+      "app_name": "Stardew Valley",
+      "company": "ConcernedApe",
+      "common_paths": ["Stardew Valley", "StardewValley"],
+      "registry_keys": ["ConcernedApe\\Stardew Valley"]
+    },
+    {
+      "patterns": ["among us", "AmongUs", "Among Us"],
+      "app_name": "Among Us",
+      "company": "Innersloth",
+      "common_paths": ["Among Us", "Steam\\steamapps\\common\\Among Us"],
+      "registry_keys": ["Innersloth\\Among Us"]
+    },
+    {
+      "patterns": ["genshin", "Genshin Impact", "GenshinImpact", "miHoYo"],
+      "app_name": "Genshin Impact",
+      "company": "miHoYo",
+      "common_paths": ["Genshin Impact", "miHoYo\\Genshin Impact"],
+      "registry_keys": ["miHoYo\\Genshin Impact"]
+    },
+    {
+      "patterns": ["elden ring", "EldenRing", "Elden Ring"],
+      "app_name": "Elden Ring",
+      "company": "FromSoftware",
+      "common_paths": ["Elden Ring", "Steam\\steamapps\\common\\ELDEN RING"],
+      "registry_keys": ["FromSoftware\\Elden Ring"]
+    },
+    {
+      "patterns": ["dark souls", "DarkSouls", "Dark Souls"],
+      "app_name": "Dark Souls",
+      "company": "FromSoftware",
+      "common_paths": ["Dark Souls", "DARK SOULS"],
+      "registry_keys": ["FromSoftware\\Dark Souls"]
+    }
+  ]
+}
