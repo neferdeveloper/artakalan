@@ -121,7 +121,7 @@ public partial class MainWindow
 
     private async Task CaptureReviewImages()
     {
-        var directory = Path.Combine(engine.ProjectRoot ?? engine.DataDir, ".impeccable", "review");
+        var directory = Path.Combine(engine.ProjectRoot ?? engine.DataDir, "self-test", "artifacts");
         Directory.CreateDirectory(directory);
         ApplyTheme("light", false);
         SetPage(0);
