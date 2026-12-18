@@ -23,6 +23,7 @@ ve seçtiğiniz öğeleri yedekleyerek temizleyen masaüstü uygulaması (.NET 1
 
 Releases bölümündeki `Artakalan-4.2.1-win-x64.zip` dosyasını çıkarıp `Artakalan.exe` dosyasını
 çalıştırın. Python ve .NET çalışma zamanları paket içindedir. EXE yönetici (UAC) izni ister.
+4.2.1 eski pakettir ve bu repodaki yeni paketleme adımlarıyla geriye dönük olarak değişmez.
 
 ## Kullanım
 
@@ -59,6 +60,11 @@ dotnet run --project Desktop\Artakalan.Desktop.csproj
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ```
 
+Paketleme mevcut `dist/Artakalan` klasörünü değiştirmez. Yeni paket hazırlamadan önce bu klasörü
+başka bir konuma taşıyın. Yeni pakette kök `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/` ve
+`engine/_internal/licenses/` dizinlerinin çıktıda bulunduğunu doğrulayın. Dağıtım koşulları için
+[üçüncü taraf bildirimlerini](THIRD_PARTY_NOTICES.md) okuyun.
+
 ## Gizlilik ve sınırlar
 
 - Yerel tarama dışında sunucu, bulut veya hesap yoktur.
@@ -69,5 +75,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 ## Lisans
 
-MIT — ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+Artakalan kaynak kodu MIT lisanslıdır: [LICENSE](LICENSE).
 Üçüncü taraf bileşenler: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
