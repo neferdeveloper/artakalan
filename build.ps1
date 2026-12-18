@@ -1,6 +1,11 @@
 $ErrorActionPreference = 'Stop'
 $taskRoot = $PSScriptRoot
 Set-Location -LiteralPath $taskRoot
+$taskDist = Join-Path $taskRoot 'dist'
+$taskOutput = Join-Path $taskDist 'Artakalan'
+if (Test-Path -LiteralPath $taskOutput) {
+    throw "Mevcut dist/Artakalan korunuyor. Yeniden derlemeden once bu klasoru baska bir konuma tasiyin."
+}
 $taskPython = Join-Path $taskRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $taskPython)) {
     & python.exe -m venv .venv
@@ -13,14 +18,27 @@ New-Item -ItemType Directory -Path $taskStage | Out-Null
 try {
     & $taskPython -m PyInstaller --noconfirm --distpath (Join-Path $taskStage 'engine') --workpath (Join-Path $taskStage 'work') worker.spec
     if ($LASTEXITCODE -ne 0) { throw 'Motor paketlenemedi.' }
-    $taskOutput = Join-Path $taskRoot 'dist\Artakalan'
-    & dotnet publish Desktop\Artakalan.Desktop.csproj -c Release -r win-x64 --self-contained true -o $taskOutput --nologo -p:PublishSingleFile=false -p:NuGetAudit=false --ignore-failed-sources
+    $taskPublish = Join-Path $taskStage 'Artakalan'
+    $taskPackages = Join-Path $taskStage 'nuget'
+    & dotnet publish Desktop\Artakalan.Desktop.csproj -c Release -r win-x64 --self-contained true -o $taskPublish -p:RestorePackagesPath=$taskPackages --nologo -p:PublishSingleFile=false -p:NuGetAudit=false --ignore-failed-sources
     if ($LASTEXITCODE -ne 0) { throw 'Windows arayuzu derlenemedi. .NET 10 SDK gereklidir.' }
-    $taskEngine = Join-Path $taskOutput 'engine'
+    & $taskPython release_notices.py $taskPublish $taskPackages
+    if ($LASTEXITCODE -ne 0) { throw 'NuGet lisans bildirimleri paketlenemedi.' }
+    $taskEngine = Join-Path $taskPublish 'engine'
     New-Item -ItemType Directory -Path $taskEngine -Force | Out-Null
     Get-ChildItem -LiteralPath (Join-Path $taskStage 'engine\Artakalan.Engine') | Copy-Item -Destination $taskEngine -Recurse -Force
-    Copy-Item -LiteralPath (Join-Path $taskRoot 'README.md') -Destination (Join-Path $taskOutput 'README.md') -Force
-    Copy-Item -LiteralPath (Join-Path $taskRoot 'Desktop\Assets\Artakalan.ico') -Destination (Join-Path $taskOutput 'Artakalan.ico') -Force
+    foreach ($taskNotice in @('README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {
+        Copy-Item -LiteralPath (Join-Path $taskRoot $taskNotice) -Destination $taskPublish
+    }
+    $taskLegal = Join-Path $taskPublish 'licenses'
+    foreach ($taskNotice in @('Microsoft-.NET-Library-License.txt', 'Microsoft-Windows-SDK-License.md', 'MPL-2.0.txt')) {
+        Copy-Item -LiteralPath (Join-Path (Join-Path $taskRoot 'licenses') $taskNotice) -Destination $taskLegal
+    }
+    Copy-Item -LiteralPath (Join-Path $taskRoot 'Desktop\Assets\Artakalan.ico') -Destination $taskPublish
+    New-Item -ItemType Directory -Path $taskDist -Force | Out-Null
+    New-Item -ItemType Directory -Path $taskOutput | Out-Null
+    Get-ChildItem -LiteralPath $taskPublish | Copy-Item -Destination $taskOutput -Recurse
+
     $taskShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $taskRoot 'Artakalan.lnk'))
     $taskShortcut.TargetPath = Join-Path $taskOutput 'Artakalan.exe'
     $taskShortcut.WorkingDirectory = $taskRoot
@@ -31,7 +49,7 @@ try {
 }
 finally {
     $taskResolvedStage = [IO.Path]::GetFullPath($taskStage)
-    $taskTempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
+    $taskTempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
     if ($taskResolvedStage.StartsWith($taskTempRoot, [StringComparison]::OrdinalIgnoreCase) -and ([IO.Path]::GetFileName($taskResolvedStage) -match '^ArtakalanBuild-[0-9a-f]{32}$')) {
         Remove-Item -LiteralPath $taskResolvedStage -Recurse
     }
