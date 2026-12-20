@@ -18,3 +18,7 @@ lisansına tabidir.
 - İnternet araştırması Wikidata ve Bing sorgularını kullanır; bu hizmetlerin kendi kullanım koşulları
   geçerlidir.
 - Uygulama logosu ve ikonları proje sahibine aittir (`Desktop/Assets/Logo.png`, `Artakalan.ico`).
+
+## Windows paketleri
+
+Derleme işlemi bu dosyayı ve LICENSE metnini uygulama klasörüne kopyalar. Python ortamı ve NuGet bağımlılıklarındaki lisans metinleri `licenses/` altına eklenir. Derleme ortamında bulunan ek bileşenler de listelenebilir. Dağıtımdan önce klasörün tamamını arşivleyin.

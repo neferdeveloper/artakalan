@@ -21,6 +21,8 @@ try {
     Get-ChildItem -LiteralPath (Join-Path $taskStage 'engine\Artakalan.Engine') | Copy-Item -Destination $taskEngine -Recurse -Force
     Copy-Item -LiteralPath (Join-Path $taskRoot 'README.md') -Destination (Join-Path $taskOutput 'README.md') -Force
     Copy-Item -LiteralPath (Join-Path $taskRoot 'Desktop\Assets\Artakalan.ico') -Destination (Join-Path $taskOutput 'Artakalan.ico') -Force
+    & $taskPython (Join-Path $taskRoot 'collect_licenses.py') $taskOutput
+    if ($LASTEXITCODE -ne 0) { throw 'Lisans dosyalari paketlenemedi.' }
     $taskShortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $taskRoot 'Artakalan.lnk'))
     $taskShortcut.TargetPath = Join-Path $taskOutput 'Artakalan.exe'
     $taskShortcut.WorkingDirectory = $taskRoot
