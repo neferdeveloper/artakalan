@@ -1,8 +1,17 @@
 # Artakalan
 
+![Artakalan: uygulamaya göre gruplanmış kalıntılar (örnek veriler)](docs/kapak.webp)
+
 Windows'ta uygulamaların geride bıraktığı dosya ve kayıtları inceleyen, sahiplik kanıtlarını gösteren
 ve seçtiğiniz öğeleri yedekleyerek temizleyen masaüstü uygulaması (.NET 10 / WPF + Python motoru).
 İşlemler çevrimdışı yapılır; isteğe bağlı internet araştırması açıkça kapatılabilir.
+
+## Ekranlar
+
+<p>
+  <img src="docs/ekran-1.webp" width="49%" alt="Artakalan: uygulamaya göre gruplanmış kalıntılar (örnek veriler) 1" />
+  <img src="docs/ekran-2.webp" width="49%" alt="Artakalan: uygulamaya göre gruplanmış kalıntılar (örnek veriler) 2" />
+</p>
 
 ## Özellikler
 
