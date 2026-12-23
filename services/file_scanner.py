@@ -4,6 +4,7 @@ import logging
 import os
 import uuid
 import asyncio
+from services.protection import is_own_folder
 from services.windows_evidence import is_reparse
 from datetime import datetime, timezone
 from typing import Callable, Awaitable
@@ -243,7 +244,7 @@ class FileScanner:
             except (PermissionError, OSError):
                 continue
 
-            if self._should_skip(entry):
+            if self._should_skip(entry) or is_own_folder(full_path):
                 continue
             if not self._is_orphaned(entry, known_keywords):
                 continue

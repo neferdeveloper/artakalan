@@ -53,3 +53,32 @@ def test_lookup_skips_private_path_without_network(tmp_path):
     assert process.returncode == 0
     assert messages[-1]["data"]["online_status"] == "skipped"
     assert messages[-1]["data"]["ownership_status"] == "unverified"
+
+
+def test_delete_backup_command(tmp_path):
+    backup = tmp_path / "backups" / "backup_test"
+    backup.mkdir(parents=True)
+    (backup / "manifest.json").write_text("{}", encoding="utf-8")
+    process, _ = invoke(tmp_path, {"command": "delete_backup", "backup_id": "backup_test"})
+    assert process.returncode == 0 and not backup.exists()
+    for bad in ("backup_test", "../outside"):
+        assert invoke(tmp_path, {"command": "delete_backup", "backup_id": bad})[0].returncode == 1
+
+
+def test_cleaning_keeps_the_rest_of_the_saved_scan(tmp_path):
+    data, targets = tmp_path / "data", tmp_path / "targets"
+    data.mkdir()
+    entries = []
+    for name in ("ArtakalanTestA", "ArtakalanTestB"):
+        (targets / name).mkdir(parents=True)
+        (targets / name / "a.txt").write_text("data")
+        entries.append({"id": name, "item_type": "file", "path": str(targets / name), "name": name, "size": 4})
+    saved = data / "last_scan.json"
+    saved.write_text(json.dumps({"scan_id": "x", "items": entries, "total_files": 2, "total_registry": 0, "total_size": 8, "scan_duration": 1}), encoding="utf-8")
+    os.utime(saved, (1_700_000_000, 1_700_000_000))
+    process, messages = invoke(data, {"command": "clean", "items": entries[:1]})
+    assert process.returncode == 0 and messages[-1]["data"]["total_cleaned"] == 1
+    scan = json.loads(saved.read_text(encoding="utf-8"))
+    assert [i["id"] for i in scan["items"]] == ["ArtakalanTestB"]
+    assert (scan["total_files"], scan["total_size"]) == (1, 4)
+    assert saved.stat().st_mtime == 1_700_000_000

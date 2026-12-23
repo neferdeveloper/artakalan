@@ -8,7 +8,7 @@
     <AssemblyName>Artakalan</AssemblyName>
     <RootNamespace>Artakalan.Desktop</RootNamespace>
     <Version>4.2.1</Version>
-    <RuntimeFrameworkVersion>10.0.7</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Artakalan.ico</ApplicationIcon>
   </PropertyGroup>

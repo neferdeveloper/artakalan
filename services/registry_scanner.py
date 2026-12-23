@@ -6,6 +6,7 @@ import asyncio
 from typing import Callable, Awaitable
 
 from models.schemas import ItemType, ResidualItem, ScanProgress
+from services.protection import SYSTEM_REGISTRY_KEYS
 
 logger = logging.getLogger(__name__)
 
@@ -225,8 +226,8 @@ class RegistryScanner:
                         logger.debug("Alt anahtar numaralandırılamadı (index=%d): %s", i, exc)
                         continue
 
-                    # HKCR filtreleme: dosya uzantıları ve sistem girdilerini atla
-                    if child_name.casefold() in {"microsoft", "classes", "policies", "wow6432node", "registeredapplications", "clients", "oem", "intel", "nvidia corporation", "amd"}:
+                    # Paylaşılan sistem dalları aday değildir (temizleyici de aynı listeyi kullanır)
+                    if child_name.casefold() in SYSTEM_REGISTRY_KEYS:
                         continue
                     if is_hkcr and self._should_skip_hkcr_key(child_name):
                         continue

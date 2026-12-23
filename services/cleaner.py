@@ -10,6 +10,7 @@ import stat
 from models.schemas import CleanItemResult, CleanResult, ItemType, ResidualItem
 from typing import Callable
 from services.backup_manager import BackupManager
+from services.protection import is_own_folder, is_system_registry_path
 from services.windows_evidence import is_reparse, within, WindowsEvidence
 
 logger = logging.getLogger(__name__)
@@ -73,41 +74,42 @@ class Cleaner:
         # Re-check the installed inventory at deletion time; scan results may be stale.
         inventory = WindowsEvidence()
         await asyncio.to_thread(inventory.refresh)
+        results: list[CleanItemResult] = []
+        allowed: list[ResidualItem] = []
         for item in items:
-            if item.ownership_status in {"installed", "shared"} or inventory.installed_match(item.path, item.name):
-                raise PermissionError(f"Yüklü/paylaşılan uygulama öğesi temizlenemez: {item.name}")
-            if item.item_type == ItemType.FILE:
-                await asyncio.to_thread(self._validate_target, item.path)
-            else:
-                parts = item.path.casefold().split("\\")
-                if len(parts) < 3 or parts[1] != "software" or any(p in {"microsoft", "classes", "policies", "registeredapplications", "clients"} for p in parts[2:]) or parts[-1] == "wow6432node":
-                    raise PermissionError("Sistem kayıt defteri dalı temizlenemez")
+            try:
+                await asyncio.to_thread(self._check_allowed, item, inventory)
+                allowed.append(item)
+            except OSError as e:
+                # One refused item must not block the rest of the selection.
+                results.append(CleanItemResult(item_id=item.id, success=False, error=f"'{item.name}' atlandı — {e}"))
+                emit(f"Atlandı: {item.name} — {e}")
+        if items and not allowed:
+            raise PermissionError("Hiçbir öğe silinmedi.\n" + "\n".join(r.error or "" for r in results))
+        items = allowed
 
         if create_backup and items:
             emit("Yedek alınıyor (" + str(len(items)) + " öğe)…")
             try:
-                backup_id = await asyncio.wait_for(
-                    self.backup_manager.create_backup(items),
-                    timeout=45,
-                )
+                # No overall time limit: large folders legitimately take minutes to copy.
+                backup_id = await self.backup_manager.create_backup(items, on_event=emit)
                 emit("Yedek hazır: " + str(backup_id))
-            except asyncio.TimeoutError:
-                raise RuntimeError("Yedekleme zaman aşımı; hiçbir öğe silinmedi")
             except Exception as e:
                 raise RuntimeError("Yedek alınamadı; hiçbir öğe silinmedi: " + str(e)) from e
 
-        results: list[CleanItemResult] = []
         space_freed = 0
+        space_in_backup = 0
+        backup_drive = os.path.splitdrive(os.path.abspath(self.backup_manager.BACKUP_DIR))[0].casefold() if backup_id else None
         total = len(items)
 
         for index, item in enumerate(items, start=1):
             emit(f"[{index}/{total}] Siliniyor: {item.name}")
             try:
-                if item.ownership_status in {"installed", "shared"}:
-                    raise PermissionError("Yüklü veya paylaşılan uygulama öğesi; temizleme engellendi")
                 if item.item_type == ItemType.FILE:
                     freed = await asyncio.to_thread(self._delete_file, item.path)
                     space_freed += freed
+                    if os.path.splitdrive(os.path.abspath(item.path))[0].casefold() == backup_drive:
+                        space_in_backup += freed
                 elif item.item_type == ItemType.REGISTRY:
                     await asyncio.to_thread(self._delete_registry_key, item.path)
 
@@ -131,16 +133,26 @@ class Cleaner:
             total_cleaned=total_cleaned,
             total_failed=total_failed,
             space_freed=space_freed,
+            space_in_backup=space_in_backup,
         )
+
+    def _check_allowed(self, item: ResidualItem, inventory: WindowsEvidence) -> None:
+        """Raise PermissionError when the item must not be cleaned."""
+        if item.ownership_status in {"installed", "shared"} or inventory.installed_match(item.path, item.name):
+            raise PermissionError("Yüklü veya paylaşılan uygulama öğesi temizlenemez")
+        if item.item_type == ItemType.FILE:
+            self._validate_target(item.path)
+        elif is_system_registry_path(item.path):
+            raise PermissionError("Sistem kayıt defteri dalı temizlenemez")
 
     @staticmethod
     def _validate_target(path):
         target = os.path.abspath(path)
-        protected = [os.environ.get("WINDIR", r"C:\Windows"), os.path.abspath(os.path.dirname(__file__) + "/..")]
-        if any(within(target, p) for p in protected):
+        if within(target, os.environ.get("WINDIR", r"C:\Windows")) or is_own_folder(target):
             raise PermissionError("Sistem veya uygulamanın kendi dosyaları temizlenemez")
         roots = [os.path.abspath(os.sep)] + [os.environ.get(k, "") for k in ("USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)")]
-        if any(p and os.path.normcase(target) == os.path.normcase(os.path.abspath(p)) for p in roots):
+        # The root itself, or any folder that contains it.
+        if any(p and within(os.path.abspath(p), target) for p in roots):
             raise PermissionError("Kök klasörler temizlenemez")
         parent = target
         while os.path.dirname(parent) != parent:
@@ -149,8 +161,9 @@ class Cleaner:
             parent = os.path.dirname(parent)
         if os.path.isdir(target):
             for root, dirs, files in os.walk(target, followlinks=False):
-                if any(is_reparse(os.path.join(root, n)) for n in dirs + files):
-                    raise PermissionError("Klasör bağlantı/junction içeriyor; temizleme engellendi")
+                link = next((n for n in dirs + files if is_reparse(os.path.join(root, n))), None)
+                if link is not None:
+                    raise PermissionError(f"Klasör bağlantı/junction içeriyor: {os.path.join(root, link)}")
 
     def _check_file_in_use(self, path: str) -> bool:
         """Dosya başka bir process tarafından kullanılıyor mu kontrol et."""

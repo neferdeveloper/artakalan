@@ -68,7 +68,31 @@ public partial class MainWindow
             SearchBox.Text = "Türkçe"; Require(ResultsView.Cast<Residual>().Count() == 1, "Search binding");
             SearchBox.Text = ""; kind = "registry"; RefreshView(); Require(ResultsView.Cast<Residual>().Count() == 1, "Type filter");
             kind = "all"; risk = 4; RefreshView(); Require(ResultsView.Cast<Residual>().Single().Id == "registry", "Protected filter");
-            risk = 0; RefreshView(); checks.Add("WPF search, type and ownership filters");
+            risk = 3; RefreshView(); Require(!ResultsView.Cast<Residual>().Any(), "Protected items stay out of the high-risk filter");
+            risk = 0; RefreshView();
+            Require(new Residual { RiskLevel = "safe" }.RiskOrder < new Residual().RiskOrder && new Residual().RiskOrder < new Residual { RiskLevel = "risky" }.RiskOrder && items[1].RiskOrder == 3, "Risk sorting follows severity");
+            Require(ReferenceEquals(ResultsView.Cast<Residual>().First(), testItem) && SizeColumn.SortDirection == System.ComponentModel.ListSortDirection.Descending, "Largest items first");
+            ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.CheckBoxAutomationPeer(SelectVisibleBox)).Toggle();
+            Require(testItem.Selected && !items[1].Selected && VisibleSelection == true, "Select visible skips protected items");
+            SearchBox.Text = "eşleşmeyen"; Require(VisibleSelection == false && !CanSelectVisible && testItem.Selected, "Filtered-out selection is kept");
+            SearchBox.Text = "";
+            ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.CheckBoxAutomationPeer(SelectVisibleBox)).Toggle();
+            Require(!testItem.Selected && VisibleSelection == false, "Second click clears the visible selection");
+            UpdateLayout();
+            var row = (System.Windows.Controls.DataGridRow)ResultsGrid.ItemContainerGenerator.ContainerFromItem(testItem);
+            var menu = row.ContextMenu!;
+            menu.PlacementTarget = row; menu.IsOpen = true;
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var selectEntry = menu.Items.OfType<System.Windows.Controls.MenuItem>().First();
+            Require(selectEntry.IsEnabled && selectEntry.Header is "Temizleme için seç", "Row menu state");
+            selectEntry.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent));
+            menu.IsOpen = false;
+            Require(testItem.Selected, "Row menu selects its own row");
+            testItem.Selected = false;
+            Require(FullRegistryPath(@"HKCU\Software\Foo") == @"HKEY_CURRENT_USER\Software\Foo", "Registry editor path");
+            Require(CleanSummary([testItem, new Residual { RiskLevel = "risky" }]).EndsWith("1 yüksek risk · 1 incelenecek"), "Confirmation risk summary");
+            checks.Add("Severity sorting, protected-free risk filter, visible-only bulk selection and confirmation summary");
+            checks.Add("WPF search, type and ownership filters");
             items[1].Selected = true; Require(!items[1].Selected, "Protected item selection");
             testItem.Selected = true; Require(CanCleanSelection, "Selection state");
             Require(ClearSelectionButton.IsEnabled, "Clear selection enabled");
@@ -82,9 +106,39 @@ public partial class MainWindow
             UpdateLayout();
             Require(ClearSelectionButton.ActualHeight == 40 && CleanButton.ActualHeight == 40, "Consistent footer action size");
             Require(Math.Abs(ClearSelectionButton.TranslatePoint(new Point(), this).Y - CleanButton.TranslatePoint(new Point(), this).Y) < 1, "Footer actions share a baseline");
+            Require(SpaceLabel(2048, 0).Contains("alan açıldı") && !SpaceLabel(2048, 2048).Contains("alan açıldı") && SpaceLabel(2048, 2048).Contains("yedekte duruyor"), "Honest space summary");
             checks.Add("Selection reset interaction, disabled state and aligned native action sizes");
             SetPage(1); Require(BackupsPage.Visibility == Visibility.Visible, "Backup navigation"); SetPage(2); Require(GuidePage.Visibility == Visibility.Visible, "Guide navigation");
             SetPage(3); Require(SettingsPage.Visibility == Visibility.Visible && ThemePicker.Items.Count == 3, "Appearance and internet navigation"); checks.Add("All four pages and appearance controls");
+            Residual Entry(string name, string kind = "file", long size = 10, string source = "heuristic", string? app = null, double confidence = .35, string ownership = "unverified") =>
+                new() { Id = Guid.NewGuid().ToString("N"), Name = name, ItemType = kind, Path = kind + ":" + name, Size = size, Source = source, AppName = app, Confidence = confidence, Ownership = ownership };
+            var npm = Entry("npm", size: 100); var npmCache = Entry("npm-cache", size: 900); var valve = Entry("Valve", "registry", source: "authenticode", app: "Steam", confidence: .93, ownership: "installed"); var valveKey = Entry("VALVE", "registry");
+            var lone = Entry("Yalnız", size: 950);
+            LoadResult(new() { Items = [npm, npmCache, valve, valveKey, lone,
+                Entry("prisma-nodejs", source: "local_db", app: "Node.js", confidence: .64), Entry("claude-cli-nodejs", source: "local_db", app: "Node.js", confidence: .64),
+                Entry("Common"), Entry("Common", "registry"), Entry("Minecraft Bedrock", source: "local_db", app: "Minecraft", confidence: .65), Entry("Minecraft", "registry")] });
+            Require(npm.Group == npmCache.Group && valve.Group == valveKey.Group && groups.Count == 8, "Application grouping");
+            Require(items[5].Group != items[6].Group && items[7].Group != items[8].Group && items[9].Group == items[10].Group, "Weak labels and generic names never merge");
+            Require(ResultsView.Cast<Residual>().Take(3).SequenceEqual([npmCache, npm, lone]) && npm.Nested && !lone.Nested, "Groups sort by their total size");
+            Require(npm.Group!.Title == "npm" && valve.Group?.Title == "Steam" && !npm.Group.IsExpanded, "Group titles and initial state");
+            Require(Rows[0] == npm.Group && Rows[1] == lone, "Collapsed group is one row");
+            ToggleGroup(npm.Group); Require(Rows[1] == npmCache && Rows[2] == npm && Rows[3] == lone, "Expanded rows follow their header");
+            SelectedRow = npm; Require(CurrentItem == npm && DetailPane.Visibility == Visibility.Visible, "Entry inside a group opens its evidence");
+            ToggleGroup(npm.Group); Require(Rows[1] == lone && CurrentItem == null, "Collapsing closes the evidence of a hidden row");
+            SelectedRow = npm.Group; Require(CurrentItem == null && SelectedRow == npm.Group, "Header row has no evidence pane"); SelectedRow = null;
+            UpdateLayout(); Require(ResultsGrid.Columns[1].ActualWidth > 200 && ResultsGrid.Columns[4].ActualWidth == 112, "Column widths with groups");
+            npm.Group.Selected = true;
+            Require(npm.Selected && npmCache.Selected && !lone.Selected && npm.Group.Selected == true, "Group selection");
+            npm.Selected = false; Require(npm.Group.Selected == null, "Partial group selection");
+            Require(valve.Group is { CanClean: false } && valveKey.CanClean, "A group with an installed entry has no bulk selection");
+            VisibleSelection = true; Require(lone.Selected && npm.Selected && !valveKey.Selected && VisibleSelection == true, "Bulk selection skips entries beside an installed one");
+            SetSelected(items, false);
+            SearchBox.Text = "cache"; Require(npm.Group.IsExpanded && !npm.Group.HasHeader && !npmCache.Nested, "Search reveals grouped matches");
+            SearchBox.Text = ""; Require(!npm.Group.IsExpanded && npm.Group.HasHeader, "Group state after search");
+            var groupPreference = preferences.GroupByApp;
+            preferences.GroupByApp = false; ApplyGrouping(); Require(ResultsView.Cast<Residual>().First() == lone && !npm.Nested, "Flat list");
+            preferences.GroupByApp = groupPreference; ApplyGrouping();
+            checks.Add("Application grouping rules, totals, selection limits, search expansion and flat view");
             var researchItems = new List<Residual> {
                 new() { Id = "catalogue", Name = "Kontrol verisi", OnlineStatus = "matched", OnlineSources = [new() { Title = "Örnek kaynak", Url = "https://example.com" }] },
                 new() { Id = "reference", Name = "Kontrol verisi", OnlineStatus = "references", OnlineFromCache = true, OnlineSources = [new() { Title = "Örnek kaynak", Url = "https://example.com" }] },

@@ -3,6 +3,7 @@ import asyncio
 import ctypes
 import json
 import logging
+import os
 import sys
 
 from models.schemas import ResidualItem
@@ -18,6 +19,28 @@ def emit(kind, payload):
     if hasattr(payload, "model_dump"):
         payload = payload.model_dump(mode="json")
     print(json.dumps({"type": kind, "data": payload}, ensure_ascii=False), flush=True)
+
+
+def forget_cleaned(cleaned_ids, requested_paths):
+    """Keep the rest of the saved scan. Its timestamp still means "when the scan ran"."""
+    saved = DATA_DIR / "last_scan.json"
+    if not cleaned_ids or not saved.exists():
+        return
+    try:
+        stamp = saved.stat()
+        scan = json.loads(saved.read_text(encoding="utf-8"))
+        scan["items"] = [i for i in scan["items"] if not (i["id"] in cleaned_ids and i["path"] in requested_paths)]
+        kinds = [i.get("item_type") for i in scan["items"]]
+        scan.update(total_files=kinds.count("file"), total_registry=kinds.count("registry"),
+            total_size=sum(i.get("size") or 0 for i in scan["items"]))
+        temporary = saved.with_suffix(".tmp")
+        temporary.write_text(json.dumps(scan, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.utime(temporary, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        temporary.replace(saved)
+    except (OSError, ValueError, KeyError, TypeError):
+        # A list that still shows deleted entries is worse than no list.
+        logging.exception("Saved scan could not be updated")
+        saved.unlink(missing_ok=True)
 
 
 async def execute(request):
@@ -57,10 +80,14 @@ async def execute(request):
         # The native UI always requests a backup. Failure prevents deletion.
         result = await Cleaner(backups).clean(items, create_backup=True,
             on_event=lambda message: emit("event", message))
-        (DATA_DIR / "last_scan.json").unlink(missing_ok=True)
+        forget_cleaned({r.item_id for r in result.results if r.success}, {i.path for i in items})
         return result
     if command == "restore":
         return await backups.restore_backup(request["backup_id"])
+    if command == "delete_backup":
+        if not backups.delete_backup(request["backup_id"]):
+            raise ValueError("Yedek bulunamadı")
+        return {"backup_id": request["backup_id"]}
     raise ValueError("Bilinmeyen işlem")
 
 

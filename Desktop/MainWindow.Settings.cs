@@ -30,6 +30,7 @@ public partial class MainWindow
     {
         AppearanceService.Apply(choice);
         foreach (var item in items) item.RefreshTheme();
+        foreach (var group in groups) group.Refresh();
         if (save) { preferences.Theme = choice; SavePreferences(); }
     }
 

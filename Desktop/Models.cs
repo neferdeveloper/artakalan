@@ -41,7 +41,21 @@ public sealed class Residual : INotifyPropertyChanged
     [JsonIgnore] public string TypeLabel => ItemType == "file" ? "Dosya" : "Kayıt defteri";
     [JsonIgnore] public Wpf.Ui.Controls.SymbolRegular IconSymbol => ItemType == "file" ? Wpf.Ui.Controls.SymbolRegular.Folder24 : Wpf.Ui.Controls.SymbolRegular.Settings24;
     [JsonIgnore] public string ConfidenceLabel => Confidence > 0 ? $"%{Confidence * 100:0}" : "—";
-    [JsonIgnore] public string SizeLabel => (SizeEstimated ? "≥ " : "") + FormatSize(Size ?? 0);
+    [JsonIgnore] public string SizeLabel => ItemType == "registry" ? "—" : (SizeEstimated ? "≥ " : "") + FormatSize(Size ?? 0);
+    // Severity order for sorting; protected entries come last because they cannot be cleaned.
+    [JsonIgnore] public int RiskOrder => !CanClean ? 3 : RiskLevel switch { "safe" => 0, "risky" => 2, _ => 1 };
+    [JsonIgnore] public AppGroup? Group { get; set; }
+    private bool nested;
+    /// <summary>Shown under an application header, therefore indented.</summary>
+    [JsonIgnore] public bool Nested { get => nested; set { if (nested == value) return; nested = value; Changed(); Changed(nameof(TitleMargin)); } }
+    [JsonIgnore] public Thickness TitleMargin => new(Nested ? 26 : 2, 0, 10, 0);
+    // Shared with AppGroup, whose header rows use the same cell templates.
+    [JsonIgnore] public bool IsGroup => false;
+    [JsonIgnore] public string Subtitle => Path;
+    [JsonIgnore] public string ToggleName => "";
+    [JsonIgnore] public string SelectTip => CanClean ? "Temizleme için seç" : "Korunan öğe seçilemez";
+    [JsonIgnore] public string SelectName => "Temizleme için seç: " + Title;
+    public override string ToString() => $"{Title}, {TypeLabel}, {RiskLabel}";
     [JsonIgnore] public string RiskLabel => !CanClean ? "Korunuyor" : RiskLevel switch { "safe" => "Düşük risk", "risky" => "Yüksek risk", _ => "İncele" };
     [JsonIgnore] public Brush RiskBrush => (Brush)Application.Current.FindResource(!CanClean ? "RiskProtected" : RiskLevel switch { "safe" => "RiskSafe", "risky" => "RiskHigh", _ => "RiskCaution" });
     [JsonIgnore] public string SourceLabel => Source switch { "authenticode" => "Doğrulanmış dijital imza", "version_info" => "Dosyanın ürün bilgileri", "installed_inventory" => "Windows kurulum kaydı", "local_db" => "Yerel imza sözlüğü", "registry_values" => "Kayıt defteri değerleri", "heuristic" => "Klasör adından tahmin", "online_catalog" => "Çevrimiçi katalog eşleşmesi", _ => "Sahiplik belirlenemedi" };
@@ -91,5 +105,7 @@ public sealed class Backup
     [JsonPropertyName("items_summary")] public List<string> Summary { get; set; } = [];
     [JsonIgnore] public string DateLabel => Created.ToString("dd MMMM yyyy · HH:mm");
     [JsonIgnore] public string SizeLabel => Residual.FormatSize(Size);
-    [JsonIgnore] public string SummaryLabel => string.Join(" · ", Summary.Take(3));
+    [JsonIgnore] public IEnumerable<string> ReadableSummary => Summary.Select(s => s.Replace("(file)", "(dosya)").Replace("(registry)", "(kayıt defteri)"));
+    [JsonIgnore] public string SummaryLabel => string.Join(" · ", ReadableSummary.Take(3));
+    public override string ToString() => $"{DateLabel}, {Count} öğe";
 }

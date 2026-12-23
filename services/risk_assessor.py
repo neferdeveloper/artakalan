@@ -41,7 +41,7 @@ class RiskAssessor:
         (re.compile(r"\\syswow64\\", re.IGNORECASE), 4),
         (re.compile(r"\\windows\\", re.IGNORECASE), 3),
         (re.compile(r"\\program files\\", re.IGNORECASE), 3),
-        (re.compile(r"\\program files \\(x86\\)\\", re.IGNORECASE), 3),
+        (re.compile(r"\\program files \(x86\)\\", re.IGNORECASE), 3),
     ]
 
     # --- File type risk mappings ---
@@ -59,7 +59,7 @@ class RiskAssessor:
         re.compile(r"\\common files\\", re.IGNORECASE),
         re.compile(r"\\shared\\", re.IGNORECASE),
         re.compile(r"\\program files\\", re.IGNORECASE),
-        re.compile(r"\\program files \\(x86\\)\\", re.IGNORECASE),
+        re.compile(r"\\program files \(x86\)\\", re.IGNORECASE),
         re.compile(r"\\programdata\\", re.IGNORECASE),
     ]
 

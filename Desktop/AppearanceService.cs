@@ -44,5 +44,9 @@ public static class AppearanceService
         };
         foreach (var (key, values) in colors)
             Application.Current.Resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(values[dark ? 1 : 0]));
+        // Confirmation dialogs use the application's surfaces instead of the library's neutral grey.
+        resources["ContentDialogTopOverlay"] = resources["Surface"];
+        resources["ContentDialogBackground"] = resources["NavigationSurface"];
+        resources["ContentDialogSeparatorBorderBrush"] = resources["Line"];
     }
 }

@@ -31,7 +31,7 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
     private double progress;
     public event PropertyChangedEventHandler? PropertyChanged;
     public bool SelfTestMode { get; set; }
-    public bool Busy { get => busy; private set { busy = value; Changed(); Changed(nameof(NotBusy)); Changed(nameof(CanCleanSelection)); Changed(nameof(CanShowOnlineSources)); } }
+    public bool Busy { get => busy; private set { busy = value; Changed(); Changed(nameof(NotBusy)); Changed(nameof(CanCleanSelection)); Changed(nameof(CanSelectVisible)); Changed(nameof(CanShowOnlineSources)); } }
     public bool NotBusy => !Busy;
     public double Progress { get => progress; private set { progress = value; Changed(); } }
     public string ScanHeading { get => scanHeading; private set { scanHeading = value; Changed(); } }
@@ -42,8 +42,15 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
     public int TotalCount => items.Count;
     public int IdentifiedCount => items.Count(i => i.Confidence >= .6 && (!string.IsNullOrWhiteSpace(i.AppName) || !string.IsNullOrWhiteSpace(i.CompanyName)));
     public string TotalSize => Residual.FormatSize(items.Sum(i => i.Size ?? 0));
-    public string SummaryLabel => hasScan ? $"{TotalCount} inceleme adayı · {IdentifiedCount} sahiplik eşleşmesi · {TotalSize}" : "Dosyalar ve uygulama kayıtları birlikte incelenir.";
-    public string VisibleCountLabel => hasScan ? $"{ResultsView.Cast<Residual>().Count()} öğe gösteriliyor" : "";
+    public string SummaryLabel
+    {
+        get
+        {
+            if (!hasScan) return "Dosyalar ve uygulama kayıtları birlikte incelenir.";
+            var visible = ResultsView.Cast<Residual>().Count();
+            return (visible == TotalCount ? $"{TotalCount} inceleme adayı" : $"{visible}/{TotalCount} öğe gösteriliyor") + $" · {IdentifiedCount} sahiplik eşleşmesi · {TotalSize}";
+        }
+    }
     public bool HasItems => items.Count > 0;
     public string SelectionLabel
     {
@@ -70,6 +77,7 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         {
             currentItem = value;
             Changed();
+            if (selectedRow is not AppGroup || value != null) { selectedRow = value; Changed(nameof(SelectedRow)); }
             if (!initialized) return;
             DetailPane.Visibility = value == null ? Visibility.Collapsed : Visibility.Visible;
             DetailColumn.Width = new GridLength(value == null ? 0 : 330);
@@ -84,7 +92,9 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         ResultsView = CollectionViewSource.GetDefaultView(items);
         ResultsView.Filter = Filter;
         InitializeComponent();
+        InitializeUndo();
         InitializePreferences();
+        InitializeGrouping();
         DataContext = this;
         initialized = true;
         SetPage(0);
@@ -98,20 +108,25 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         if (onlineSourcesOnly && item.OnlineSources.Count == 0) return false;
         if (kind != "all" && item.ItemType != kind) return false;
         if (risk == 4 && item.CanClean) return false;
+        // Protected entries are labelled “Korunuyor”; they belong only to their own filter.
+        if (risk is >= 1 and <= 3 && !item.CanClean) return false;
         if (risk is >= 1 and <= 3 && item.RiskLevel != new[] { "", "safe", "caution", "risky" }[risk]) return false;
         return string.IsNullOrWhiteSpace(query) || new[] { item.Title, item.Name, item.CompanyLabel, item.Path }.Any(s => s.Contains(query, StringComparison.OrdinalIgnoreCase));
     }
 
     private void RefreshView()
     {
+        UpdateGroupVisibility();
         ResultsView.Refresh();
+        BuildRows();
         EmptyResults.Visibility = ResultsView.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
         Changed(nameof(EmptyTitle)); Changed(nameof(EmptyDescription));
-        Changed(nameof(VisibleCountLabel)); Changed(nameof(SelectionLabel));
+        Changed(nameof(SummaryLabel)); SelectionChanged();
     }
 
     private void RefreshStats()
     {
+        RebuildGroups();
         if (hasScan) ResearchOverview = OnlineResearchOverview.FromItems(items);
         foreach (var property in new[] { nameof(SummaryLabel), nameof(HasItems), nameof(SelectionLabel), nameof(CanCleanSelection) }) Changed(property);
         RefreshView();
@@ -124,6 +139,7 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         foreach (var item in result.Items) { item.Selected = false; item.PropertyChanged += ItemChanged; items.Add(item); }
         hasScan = true;
         onlineSourcesOnly = false;
+        OfferUndo(null, []);
         Changed(nameof(SourceFilterLabel));
         CurrentItem = null;
         RefreshStats();
@@ -131,11 +147,12 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
 
     private void ItemChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName == nameof(Residual.Selected)) { Changed(nameof(SelectionLabel)); Changed(nameof(CanCleanSelection)); }
+        if (args.PropertyName == nameof(Residual.Selected) && !bulkSelecting) SelectionChanged();
     }
 
     private async void WindowLoaded(object sender, RoutedEventArgs e)
     {
+        NameTitleBarButtons();
         if (SelfTestMode) return;
         try
         {
@@ -226,11 +243,11 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         RefreshView();
     }
     private void RiskChanged(object sender, SelectionChangedEventArgs e) { if (initialized) { risk = RiskFilter.SelectedIndex; RefreshView(); } }
-    private void ClearSelectionClick(object sender, RoutedEventArgs e) { foreach (var item in items) item.Selected = false; }
+    private void ClearSelectionClick(object sender, RoutedEventArgs e) => SetSelected(items, false);
     private void CloseDetailClick(object sender, RoutedEventArgs e) => CurrentItem = null;
     private void CopyPathClick(object sender, RoutedEventArgs e)
     {
-        if (CurrentItem != null) { try { Clipboard.SetText(CurrentItem.Path); StatusLabel = "Konum panoya kopyalandı."; } catch (Exception exc) { ShowError(exc); } }
+        if (CurrentItem != null) CopyPath(CurrentItem);
     }
 
     private async void CleanClick(object sender, RoutedEventArgs e)
@@ -238,9 +255,9 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         if (!CanCleanSelection) return;
         var selected = items.Where(i => i.Selected).ToList();
         var visibility = SelectionUnderCurrentFilter(selected.Count);
-        var confirmed = await ConfirmAsync("Seçiminizi inceleyin", $"{selected.Count} öğe · {Residual.FormatSize(selected.Sum(i => i.Size ?? 0))}",
-            "Seçtiğiniz öğeler önce yedeklenecek, ardından silinecek. Sahiplik bilgisi, öğenin gereksiz olduğunu tek başına kanıtlamaz." + visibility.ConfirmationNote,
-            selected.Select(i => i.Path), "Yedekle ve temizle");
+        var confirmed = await ConfirmAsync("Seçiminizi inceleyin", CleanSummary(selected),
+            "Seçtiğiniz öğeler önce yedeklenecek, ardından silinecek. Sahiplik bilgisi, öğenin gereksiz olduğunu tek başına kanıtlamaz." + BackupSpaceNote(selected) + visibility.ConfirmationNote,
+            CleanDetails(selected), "Yedekle ve temizle");
         if (!confirmed) return;
         SetBusy(true);
         ScanHeading = "Seçiminiz yedekleniyor…";
@@ -250,18 +267,21 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         {
             var result = await engine.RunAsync(new { command = "clean", items = selected }, OnEngineUpdate);
             var cleaned = result.GetProperty("results").EnumerateArray().Where(r => r.GetProperty("success").GetBoolean()).Select(r => r.GetProperty("item_id").GetString()).ToHashSet();
-            foreach (var item in items.Where(i => cleaned.Contains(i.Id)).ToList()) { item.PropertyChanged -= ItemChanged; items.Remove(item); }
+            var removed = items.Where(i => cleaned.Contains(i.Id)).ToList();
+            foreach (var item in removed) { item.PropertyChanged -= ItemChanged; items.Remove(item); }
             CurrentItem = null;
             RefreshStats();
             var failed = result.GetProperty("total_failed").GetInt32();
-            ScanHeading = "Temizleme tamamlandı.";
-            ScanDescription = $"{cleaned.Count} öğe temizlendi · {failed} öğe silinemedi · {Residual.FormatSize(result.GetProperty("space_freed").GetInt64())} alan açıldı.";
-            StatusLabel = "Yedek: " + result.GetProperty("backup_id").GetString();
+            ScanHeading = cleaned.Count > 0 ? "Temizleme tamamlandı." : "Hiçbir öğe temizlenemedi.";
+            ScanDescription = $"{cleaned.Count} öğe temizlendi · {failed} öğe silinemedi · "
+                + SpaceLabel(result.GetProperty("space_freed").GetInt64(), result.GetProperty("space_in_backup").GetInt64());
+            StatusLabel = "Yedek alındı · Yedekler sayfasından geri yükleyebilirsiniz.";
             ShowNotice(failed > 0 ? "Bazı öğeler silinemedi" : "Temizleme tamamlandı", failed > 0
-                ? string.Join("\n", result.GetProperty("results").EnumerateArray().Where(r => !r.GetProperty("success").GetBoolean()).Select(r => r.GetProperty("error").GetString()))
+                ? ScanDescription + "\n" + string.Join("\n", result.GetProperty("results").EnumerateArray().Where(r => !r.GetProperty("success").GetBoolean()).Select(r => r.GetProperty("error").GetString()))
                 : ScanDescription, failed > 0 ? Ui.InfoBarSeverity.Warning : Ui.InfoBarSeverity.Success);
+            OfferUndo(result.GetProperty("backup_id").GetString(), removed);
         }
-        catch (Exception exc) { ScanHeading = "Temizleme tamamlanamadı."; ShowError(exc); }
+        catch (Exception exc) { ScanHeading = "Temizleme tamamlanamadı."; ScanDescription = "Ayrıntılar yukarıdaki bildirimde."; ShowError(exc); }
         finally { SetBusy(false); }
     }
 
@@ -299,14 +319,15 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
     private async void BackupsPageClick(object sender, RoutedEventArgs e)
     {
         SetPage(1);
-        try
-        {
-            var result = await engine.RunAsync(new { command = "backups" });
-            Backups.Clear();
-            foreach (var backup in result.Deserialize<List<Backup>>() ?? []) Backups.Add(backup);
-            Changed(nameof(BackupSummary));
-        }
+        try { await RefreshBackups(); }
         catch (Exception exc) { ShowError(exc); }
+    }
+    private async Task RefreshBackups()
+    {
+        var result = await engine.RunAsync(new { command = "backups" });
+        Backups.Clear();
+        foreach (var backup in result.Deserialize<List<Backup>>() ?? []) Backups.Add(backup);
+        Changed(nameof(BackupSummary));
     }
     private void GuidePageClick(object sender, RoutedEventArgs e) => SetPage(2);
     private void SettingsPageClick(object sender, RoutedEventArgs e) => SetPage(3);
@@ -319,22 +340,55 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
     private async void RestoreClick(object sender, RoutedEventArgs e)
     {
         if (Busy || ((Button)sender).Tag is not Backup backup) return;
-        if (!await ConfirmAsync("Yedeği geri yükleyin", backup.DateLabel + " · " + backup.Count + " öğe",
-            "Dosyalar ve kayıt defteri girdileri özgün konumlarına geri yazılacak. Bu konumlardaki mevcut verilerin üzerine yazılabilir.", backup.Summary, "Geri yükle")) return;
+        if (await RestoreAsync(backup.Id, backup.DateLabel + " · " + backup.Count + " öğe", backup.ReadableSummary) && backup.Id == undoBackupId) ReturnCleanedItems();
+    }
+
+    private async Task<bool> RestoreAsync(string backupId, string subtitle, IEnumerable<string> summary)
+    {
+        if (!await ConfirmAsync("Yedeği geri yükleyin", subtitle,
+            "Dosyalar ve kayıt defteri girdileri özgün konumlarına geri yazılacak. Bu konumlardaki mevcut verilerin üzerine yazılabilir.", summary, "Geri yükle")) return false;
         SetBusy(true);
         StatusLabel = "Yedek geri yükleniyor…";
         try
         {
-            var result = await engine.RunAsync(new { command = "restore", backup_id = backup.Id });
-            StatusLabel = $"{result.GetProperty("restored_count").GetInt32()} öğe geri yüklendi · {result.GetProperty("failed_count").GetInt32()} başarısız.";
+            var result = await engine.RunAsync(new { command = "restore", backup_id = backupId });
+            var failed = result.GetProperty("failed_count").GetInt32();
+            var restored = result.GetProperty("restored_count").GetInt32();
+            StatusLabel = $"{restored} öğe geri yüklendi · {failed} başarısız.";
+            ScanDescription = StatusLabel;
             var errors = result.GetProperty("errors").EnumerateArray().Select(e => e.GetString()).ToList();
             ShowNotice("Geri yükleme", errors.Count > 0 ? string.Join("\n", errors) : StatusLabel,
                 errors.Count > 0 ? Ui.InfoBarSeverity.Warning : Ui.InfoBarSeverity.Success);
             foreach (var item in items) item.Selected = false;
+            return restored > 0 && failed == 0;
+        }
+        catch (Exception exc) { ShowError(exc); return false; }
+        finally { SetBusy(false); }
+    }
+
+    private async void DeleteBackupClick(object sender, RoutedEventArgs e)
+    {
+        if (Busy || ((Button)sender).Tag is not Backup backup) return;
+        if (!await ConfirmAsync("Yedeği kalıcı olarak silin", backup.DateLabel + " · " + backup.Count + " öğe · " + backup.SizeLabel,
+            "Bu yedek silinirse içindeki öğeler bir daha geri yüklenemez. Bu işlem geri alınamaz.", backup.ReadableSummary, "Yedeği sil")) return;
+        SetBusy(true);
+        StatusLabel = "Yedek siliniyor…";
+        try
+        {
+            await engine.RunAsync(new { command = "delete_backup", backup_id = backup.Id });
+            StatusLabel = $"Yedek silindi · {backup.DateLabel}";
+            if (backup.Id == undoBackupId) OfferUndo(null, []);
+            await RefreshBackups();
         }
         catch (Exception exc) { ShowError(exc); }
         finally { SetBusy(false); }
     }
+
+    // A backup on the same drive still occupies the space; say so instead of claiming it was freed.
+    internal static string SpaceLabel(long removed, long inBackup) => inBackup <= 0
+        ? $"{Residual.FormatSize(removed)} alan açıldı."
+        : (removed > inBackup ? $"{Residual.FormatSize(removed - inBackup)} alan açıldı · " : "")
+            + $"{Residual.FormatSize(inBackup)} yedekte duruyor; alan, Yedekler sayfasından yedeği silince açılır.";
 
     private void ShowError(Exception exc)
     {
@@ -349,12 +403,15 @@ public partial class MainWindow : Ui.FluentWindow, INotifyPropertyChanged
         Notice.IsOpen = true;
     }
 
-    private async Task<bool> ConfirmAsync(string title, string subtitle, string description, IEnumerable<string> paths, string action)
+    private Task<bool> ConfirmAsync(string title, string subtitle, string description, IEnumerable<string> paths, string action) =>
+        ConfirmAsync(title, subtitle, description, new ListBox { ItemsSource = paths, MaxHeight = 200, Padding = new Thickness(8), FontSize = 12 }, action);
+
+    private async Task<bool> ConfirmAsync(string title, string subtitle, string description, FrameworkElement details, string action)
     {
         var content = new StackPanel { MaxWidth = 540 };
-        content.Children.Add(new TextBlock { Text = subtitle, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 14) });
+        content.Children.Add(new TextBlock { Text = subtitle, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
         content.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap, LineHeight = 22, Margin = new Thickness(0, 0, 0, 18) });
-        content.Children.Add(new ListBox { ItemsSource = paths, MaxHeight = 200, Padding = new Thickness(8), FontSize = 12 });
+        content.Children.Add(details);
         var dialog = new Ui.ContentDialog(ContentDialogHost) { Title = title, Content = content,
             PrimaryButtonText = action, CloseButtonText = "Vazgeç", DefaultButton = Ui.ContentDialogButton.Close };
         return await dialog.ShowAsync() == Ui.ContentDialogResult.Primary;

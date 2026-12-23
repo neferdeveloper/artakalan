@@ -90,6 +90,8 @@ class CleanResult(BaseModel):
     total_cleaned: int
     total_failed: int
     space_freed: int
+    # Part of space_freed still occupied by the backup because it is on the same drive.
+    space_in_backup: int = 0
 
 
 class BackupInfo(BaseModel):

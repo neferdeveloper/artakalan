@@ -11,8 +11,12 @@ public partial class MainWindow
 {
     private async void LookupClick(object sender, RoutedEventArgs e)
     {
-        var original = CurrentItem;
-        if (original == null || Busy) return;
+        if (CurrentItem != null) await LookupAsync(CurrentItem);
+    }
+
+    private async Task LookupAsync(Residual original)
+    {
+        if (Busy) return;
         SetBusy(true);
         ScanHeading = "İnternet kaynakları araştırılıyor…";
         ScanDescription = original.Title;
@@ -42,21 +46,16 @@ public partial class MainWindow
         finally { SetBusy(false); }
     }
 
-    private async Task SaveLookupResult(Residual updated)
+    private Task SaveLookupResult(Residual updated) => EditSavedScan(saved =>
     {
-        var path = Path.Combine(engine.DataDir, "last_scan.json");
-        if (!File.Exists(path)) return;
-        var root = JsonNode.Parse(await File.ReadAllTextAsync(path));
-        if (root?["items"] is not JsonArray saved) return;
         for (var index = 0; index < saved.Count; index++)
         {
             if (saved[index]?["id"]?.GetValue<string>() != updated.Id || saved[index]?["path"]?.GetValue<string>() != updated.Path) continue;
             saved[index] = JsonSerializer.SerializeToNode(updated);
-            await File.WriteAllTextAsync(path + ".tmp", root!.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-            File.Move(path + ".tmp", path, true);
-            return;
+            return true;
         }
-    }
+        return false;
+    });
 
     private void OpenSourceClick(object sender, RoutedEventArgs e)
     {

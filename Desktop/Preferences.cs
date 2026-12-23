@@ -7,6 +7,7 @@ public sealed class Preferences
 {
     public string Theme { get; set; } = "light";
     public bool OnlineEnabled { get; set; } = true;
+    public bool GroupByApp { get; set; } = true;
 
     public static Preferences Load(string path)
     {

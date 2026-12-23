@@ -10,6 +10,8 @@ ve seçtiğiniz öğeleri yedekleyerek temizleyen masaüstü uygulaması (.NET 1
   tür ve durum filtreleri sunar.
 - **Sahiplik kanıtı:** bir öğenin hangi uygulamaya ait olduğunu gösteren kanıtları ve risk
   açıklamalarını listeler; sahiplik puanı silme güvenliği yüzdesi olarak sunulmaz.
+- **Uygulamaya göre gruplama:** aynı uygulamanın klasör ve kayıtları tek başlık altında toplanır.
+- **Temizliği geri al:** temizlikten hemen sonra tek tıkla geri yükleme.
 - **Güvenli temizlik:** önce yedek alır, yedekleme başarısız olursa silmeyi durdurur; yüklü veya
   paylaşılan öğeleri korur; işlem öncesi tam konum listesini gösterir.
 - **Yedekler ekranı:** alınan yedekleri geri yükleme.
@@ -21,7 +23,7 @@ ve seçtiğiniz öğeleri yedekleyerek temizleyen masaüstü uygulaması (.NET 1
 
 ## İndirme
 
-Releases bölümündeki `Artakalan-4.2.1-win-x64.zip` dosyasını çıkarıp `Artakalan.exe` dosyasını
+Releases bölümündeki `Artakalan-<sürüm>-win-x64.zip` dosyasını çıkarıp `Artakalan.exe` dosyasını
 çalıştırın. Python ve .NET çalışma zamanları paket içindedir. EXE yönetici (UAC) izni ister.
 
 ## Kullanım
