@@ -35,6 +35,8 @@ ve seçtiğiniz öğeleri yedekleyerek temizleyen masaüstü uygulaması (.NET 1
 Releases bölümündeki `Artakalan-<sürüm>-win-x64.zip` dosyasını çıkarıp `Artakalan.exe` dosyasını
 çalıştırın. Python ve .NET çalışma zamanları paket içindedir. EXE yönetici (UAC) izni ister.
 
+**4.3.1:** Yönetici yetkisiyle açılan yayın sürümünde motor seçimi kısıtlandı; yeni yedeklere bütünlük doğrulaması, güvenli kayıt defteri geri yükleme kontrolleri ve imzasız eski yedekler için elle kurtarma yönergeleri eklendi.
+
 ## Kullanım
 
 1. Taramayı başlatın; şirket, ürün veya konum arayın.
