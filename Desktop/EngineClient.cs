@@ -11,8 +11,11 @@ public sealed class EngineClient
     public string DataDir { get; }
     public EngineClient()
     {
+#if DEBUG
+        // Development builds may launch the source tree; this code is absent in Release.
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
             if (File.Exists(Path.Combine(directory.FullName, "desktop_worker.py"))) { ProjectRoot = directory.FullName; break; }
+#endif
         DataDir = ProjectRoot ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArtakalanSilici");
         Directory.CreateDirectory(DataDir);
     }
@@ -28,13 +31,22 @@ public sealed class EngineClient
             StandardInputEncoding = new UTF8Encoding(false),
             WorkingDirectory = ProjectRoot ?? AppContext.BaseDirectory
         };
-        if (File.Exists(bundled)) start.FileName = bundled;
+        if (File.Exists(bundled))
+        {
+            // Fail closed on a substituted engine directory or file.
+            if ((File.GetAttributes(bundled) & FileAttributes.ReparsePoint) != 0 ||
+                (File.GetAttributes(Path.GetDirectoryName(bundled)!) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidOperationException("Tarama motoru bağlantı üzerinden çalıştırılamaz.");
+            start.FileName = bundled;
+        }
+#if DEBUG
         else if (ProjectRoot != null && File.Exists(Path.Combine(ProjectRoot, ".venv", "Scripts", "python.exe")))
         {
             start.FileName = Path.Combine(ProjectRoot, ".venv", "Scripts", "python.exe");
             start.ArgumentList.Add("-u");
             start.ArgumentList.Add(Path.Combine(ProjectRoot, "desktop_worker.py"));
         }
+#endif
         else throw new InvalidOperationException("Tarama motoru bulunamadı. Uygulamayı engine klasörüyle birlikte çalıştırın veya build.ps1 ile derleyin.");
         start.Environment["ARTAKALAN_DATA_DIR"] = DataDir;
         start.Environment["PYTHONIOENCODING"] = "utf-8";

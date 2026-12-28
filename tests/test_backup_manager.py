@@ -3,6 +3,7 @@
 import json
 import os
 from unittest.mock import AsyncMock, patch
+from pathlib import Path
 
 import pytest
 
@@ -93,13 +94,16 @@ async def test_create_backup_registry_items(tmp_path):
     mock_process.returncode = 0
     mock_process.communicate = AsyncMock(return_value=(b"", b""))
 
-    with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
+    async def export(*args, **kwargs):
+        Path(args[3]).write_bytes(("Windows Registry Editor Version 5.00\r\n\r\n[" + item.path + "]\r\n").encode("utf-16"))
+        return mock_process
+    with patch("asyncio.create_subprocess_exec", side_effect=export) as mock_exec:
         backup_id = await bm.create_backup([item])
 
     # reg export komutunun çağrıldığını doğrula
     mock_exec.assert_called_once()
     call_args = mock_exec.call_args
-    assert call_args[0][0] == "reg"
+    assert os.path.basename(call_args[0][0]).lower() == "reg.exe"
     assert call_args[0][1] == "export"
     assert call_args[0][2] == item.path
 
@@ -144,7 +148,10 @@ async def test_create_backup_mixed_items(tmp_path):
     mock_process.returncode = 0
     mock_process.communicate = AsyncMock(return_value=(b"", b""))
 
-    with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+    async def export(*args, **kwargs):
+        Path(args[3]).write_bytes(("Windows Registry Editor Version 5.00\r\n\r\n[" + reg_item.path + "]\r\n").encode("utf-16"))
+        return mock_process
+    with patch("asyncio.create_subprocess_exec", side_effect=export):
         backup_id = await bm.create_backup([file_item, reg_item])
 
     manifest_path = os.path.join(backup_dir, backup_id, "manifest.json")
@@ -238,15 +245,11 @@ async def test_restore_backup_registry(tmp_path):
     mock_process.returncode = 0
     mock_process.communicate = AsyncMock(return_value=(b"", b""))
 
-    with patch("asyncio.create_subprocess_exec", return_value=mock_process):
+    async def export(*args, **kwargs):
+        Path(args[3]).write_bytes(("Windows Registry Editor Version 5.00\r\n\r\n[" + item.path + "]\r\n").encode("utf-16"))
+        return mock_process
+    with patch("asyncio.create_subprocess_exec", side_effect=export):
         backup_id = await bm.create_backup([item])
-
-    # .reg dosyasını manuel oluştur (mock export gerçek dosya yazmaz)
-    safe_name = item.id.replace("/", "_").replace("\\", "_")
-    reg_file = os.path.join(backup_dir, backup_id, "registry", f"{safe_name}.reg")
-    os.makedirs(os.path.dirname(reg_file), exist_ok=True)
-    with open(reg_file, "w") as f:
-        f.write("Windows Registry Editor Version 5.00\n")
 
     # Geri yükle (reg import mock)
     with patch("asyncio.create_subprocess_exec", return_value=mock_process) as mock_exec:
@@ -256,7 +259,7 @@ async def test_restore_backup_registry(tmp_path):
     assert result.failed_count == 0
     mock_exec.assert_called_once()
     call_args = mock_exec.call_args
-    assert call_args[0][0] == "reg"
+    assert os.path.basename(call_args[0][0]).lower() == "reg.exe"
     assert call_args[0][1] == "import"
 
 

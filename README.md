@@ -82,3 +82,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 MIT — ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
 Üçüncü taraf bileşenler: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+
+### Güvenli yedek geri yükleme
+
+Yeni yedeklerin bildirimleri ve içerikleri bütünlük denetimine alınır. Anahtar bu Windows kurulumuna özeldir; Windows'un bilinen Ortak Program Dosyaları klasöründe, yalnızca yükseltilmiş Yöneticiler ve SYSTEM tarafından erişilebilen bir dizin ve dosyada tutulur. Anahtar yedek klasörüne veya kaynak koduna dahil edilmez. Dosya, yol veya kayıt defteri içeriği değiştirilirse otomatik geri yükleme reddedilir. Anahtar kaldırılırsa veya Windows yeniden kurulursa önceki yedeklerin otomatik doğrulaması yapılamaz.
+
+Eski, imzasız yedekler silinmez ve Yedekler ekranında görünmeye devam eder; yönetici yetkisiyle otomatik geri yüklenmezler. Bu yedeklerdeki normal dosyaları **Yedekler → Klasörü aç** üzerinden inceleyip doğru olduklarından emin olduktan sonra Windows Gezgini ile kendiniz kopyalayabilirsiniz. Kayıt defteri yedeklerini doğrudan çalıştırmayın; özgün uygulama anahtarlarına ait olduklarını önce güvenilir bir araçla/uzmanla doğrulayın. Anahtar kaybında da aynı yöntem geçerlidir.
+
+Yayın sürümü yalnızca beraberindeki **engine/Artakalan.Engine.exe** motorunu çalıştırır. Taşınabilir paketin tamamını güvenilir bir klasörde saklayın; Windows yönetici yetkisi vermeden önce dosyaların kaynağını doğrulayın.

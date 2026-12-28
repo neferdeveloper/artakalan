@@ -8,7 +8,13 @@ import sys
 
 
 def invoke(tmp_path, request):
-    process = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "desktop_worker.py")],
+    # Invoke the actual JSON-lines entry point with an isolated signing-key
+    # provider instead of requiring administration or creating a live key.
+    bootstrap = ("from services import backup_integrity as i; "
+                 "i.integrity_key = lambda create=False: b'a'*32; "
+                 "from desktop_worker import main; raise SystemExit(main())")
+    process = subprocess.run([sys.executable, "-c", bootstrap],
+        cwd=str(Path(__file__).resolve().parents[1]),
         input=json.dumps(request, ensure_ascii=False) + "\n", text=True, encoding="utf-8",
         env={**os.environ, "ARTAKALAN_DATA_DIR": str(tmp_path), "PYTHONIOENCODING": "utf-8"}, capture_output=True, timeout=20)
     return process, [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
@@ -82,3 +88,24 @@ def test_cleaning_keeps_the_rest_of_the_saved_scan(tmp_path):
     assert [i["id"] for i in scan["items"]] == ["ArtakalanTestB"]
     assert (scan["total_files"], scan["total_size"]) == (1, 4)
     assert saved.stat().st_mtime == 1_700_000_000
+
+
+def test_pipe_clean_restore_and_tampered_manifest(tmp_path):
+    data = tmp_path / "data"
+    target = tmp_path / "approved.log"
+    target.write_bytes(b"approved file")
+    entry = {"id": "file", "item_type": "file", "path": str(target), "name": target.name}
+    process, messages = invoke(data, {"command": "clean", "items": [entry]})
+    assert process.returncode == 0, messages
+    backup_id = messages[-1]["data"]["backup_id"]
+    assert not target.exists()
+    result = invoke(data, {"command": "restore", "backup_id": backup_id})[1][-1]["data"]
+    assert result["restored_count"] == 1 and target.read_bytes() == b"approved file"
+
+    manifest = data / "backups" / backup_id / "manifest.json"
+    changed = json.loads(manifest.read_text(encoding="utf-8"))
+    changed["items"][0]["path"] = str(tmp_path / "unapproved.log")
+    manifest.write_text(json.dumps(changed), encoding="utf-8")
+    result = invoke(data, {"command": "restore", "backup_id": backup_id})[1][-1]["data"]
+    assert result["restored_count"] == 0 and result["failed_count"] == 1
+    assert not (tmp_path / "unapproved.log").exists()

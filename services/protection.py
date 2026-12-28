@@ -3,6 +3,7 @@ import os
 
 from services.paths import APP_DIR, DATA_DIR, RESOURCE_DIR
 from services.windows_evidence import within
+from services import backup_integrity
 
 # These names are protected at any depth below Software.
 _PROTECTED_ANYWHERE = frozenset({"microsoft", "classes", "policies", "registeredapplications", "clients"})
@@ -31,4 +32,10 @@ def is_system_registry_path(path: str) -> bool:
 
 def is_own_folder(path: str) -> bool:
     """True when the path is inside the application's folders or contains one of them."""
-    return any(within(path, own) or within(own, path) for own in OWN_FOLDERS)
+    own_folders = list(OWN_FOLDERS)
+    if os.name == "nt":
+        try:
+            own_folders.append(str(backup_integrity.state_path()))
+        except OSError:
+            pass
+    return any(within(path, own) or within(own, path) for own in own_folders)

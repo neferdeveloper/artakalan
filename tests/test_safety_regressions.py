@@ -192,3 +192,79 @@ def test_own_folders_are_neither_listed_nor_cleaned(tmp_path, monkeypatch):
 def test_parent_of_user_folders_cannot_be_cleaned():
     with pytest.raises(PermissionError):
         Cleaner._validate_target(os.path.dirname(os.environ["USERPROFILE"]))
+
+
+@pytest.mark.asyncio
+async def test_signed_payload_tamper_cannot_overwrite_current_file(tmp_path):
+    source = folder(tmp_path, "app", "authentic")
+    manager = BackupManager(str(tmp_path / "backups"))
+    backup_id = await manager.create_backup([file_item(source)])
+    _, payload = manager._archive_path(str(source), manager._backup_path(backup_id))
+    (source / "a.txt").write_text("current")
+    with open(os.path.join(payload, "a.txt"), "w") as f:
+        f.write("forged")
+    result = await manager.restore_backup(backup_id)
+    assert result.failed_count == 1 and result.restored_count == 0
+    assert (source / "a.txt").read_text() == "current"
+
+
+@pytest.mark.asyncio
+async def test_legacy_backup_preserved_but_no_elevated_restore(tmp_path):
+    source = folder(tmp_path, "app")
+    manager = BackupManager(str(tmp_path / "backups"))
+    backup_id = await manager.create_backup([file_item(source)])
+    manifest = tmp_path / "backups" / backup_id / "manifest.json"
+    record = json.loads(manifest.read_text(encoding="utf-8"))
+    record.pop("integrity")
+    record.pop("integrity_version")
+    manifest.write_text(json.dumps(record), encoding="utf-8")
+    assert len(manager.list_backups()) == 1
+    result = await manager.restore_backup(backup_id)
+    assert result.failed_count == 1 and result.restored_count == 0
+    assert "imzasız" in result.errors[0] and manifest.is_file()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Junction")
+@pytest.mark.asyncio
+async def test_restore_rejects_reparse_backup_and_target(tmp_path):
+    import _winapi
+    source = folder(tmp_path, "app")
+    manager = BackupManager(str(tmp_path / "backups"))
+    backup_id = await manager.create_backup([file_item(source)])
+    target = folder(tmp_path, "other", "protected")
+    _, payload = manager._archive_path(str(source), manager._backup_path(backup_id))
+    shutil.rmtree(payload)
+    _winapi.CreateJunction(str(target), payload)
+    result = await manager.restore_backup(backup_id)
+    assert result.failed_count == 1 and (target / "a.txt").read_text() == "protected"
+    os.rmdir(payload)
+    shutil.rmtree(source)
+    _winapi.CreateJunction(str(target), str(source))
+    assert (await manager.restore_backup(backup_id)).failed_count == 1
+    assert (target / "a.txt").read_text() == "protected"
+
+
+def test_registry_export_bounds_and_deletes():
+    from services.backup_integrity import validate_registry_payload
+    target = r"HKCU\Software\Fixture"
+    header = "Windows Registry Editor Version 5.00\r\n\r\n"
+    def verify(lines):
+        validate_registry_payload((header + lines).encode("utf-16"), target, is_system_registry_path)
+    verify('[HKEY_CURRENT_USER\\Software\\Fixture]\r\n"Name"="test"\r\n'
+           '[HKEY_CURRENT_USER\\Software\\Fixture\\Child]\r\n"Name"="test"\r\n')
+    for section in [
+        '[HKEY_LOCAL_MACHINE\\Software\\Fixture]',
+        '[HKEY_CURRENT_USER\\Software\\FixtureOther]',
+        '[HKEY_CURRENT_USER\\Software\\Fixture\\Policies]',
+        '[-HKEY_CURRENT_USER\\Software\\Fixture]',
+        '[HKEY_CURRENT_USER\\Software\\Fixture]\r\n"Name"=-',
+    ]:
+        with pytest.raises(PermissionError):
+            verify(section + "\r\n")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows path rules")
+@pytest.mark.parametrize("path", [r"C:relative.txt", r"\\server\share\file", r"\\?\C:\Windows\x", r"C:\temp\file:stream", r"C:\temp\..\file", r"C:\temp\NUL.txt"])
+def test_non_local_and_unsafe_restore_paths(path):
+    with pytest.raises(PermissionError):
+        BackupManager._validate_file_path(path)
